@@ -68,34 +68,7 @@ body {
         border-right: 0;
         animation: none;
       }
-      .sticker-float,
-      .sticker-spin-slow,
-      .sticker-wiggle,
-      .sticker-pulse-cool {
-        animation: none !important;
-      }
     }
-
-    @keyframes sticker-float {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-2.5px); }
-    }
-    @keyframes sticker-spin-slow {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    @keyframes sticker-wiggle {
-      0%, 100% { transform: rotate(-4deg) translateY(0px); }
-      50% { transform: rotate(4deg) translateY(-1.5px); }
-    }
-    @keyframes sticker-pulse-cool {
-      0%, 100% { opacity: 0.85; transform: scale(1); }
-      50% { opacity: 1; transform: scale(1.06); }
-    }
-    .sticker-float { animation: sticker-float 3s ease-in-out infinite; }
-    .sticker-spin-slow { animation: sticker-spin-slow 3s linear infinite; transform-origin: center; }
-    .sticker-wiggle { animation: sticker-wiggle 2.4s ease-in-out infinite; transform-origin: center; }
-    .sticker-pulse-cool { animation: sticker-pulse-cool 2.8s ease-in-out infinite; transform-origin: center; }
 
     /* Workspace visual system */
     #shop-view-container {
