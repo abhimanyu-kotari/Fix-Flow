@@ -1601,7 +1601,8 @@ body {
       display: flex;
     }
 
-    #workspace-sidebar-toggle {
+    #workspace-sidebar-toggle,
+    #customer-sidebar-toggle {
       display: none;
       align-items: center;
       justify-content: center;
@@ -1612,14 +1613,17 @@ body {
       border-radius: 7px;
       color: #9299A5;
       background: #15191F;
+      cursor: pointer;
     }
 
-    #workspace-sidebar-toggle:hover {
+    #workspace-sidebar-toggle:hover,
+    #customer-sidebar-toggle:hover {
       color: #F5F6F8;
       background: #1B2028;
     }
 
-    #workspace-sidebar-toggle svg {
+    #workspace-sidebar-toggle svg,
+    #customer-sidebar-toggle svg {
       width: 1rem;
       height: 1rem;
       fill: none;
@@ -1729,6 +1733,12 @@ body {
       width: 4.25rem;
       padding-left: .75rem;
       padding-right: .75rem;
+    }
+
+    #shop-view-container.workspace-sidebar-collapsed #workspace-sidebar-toggle,
+    #track-view-container.workspace-sidebar-collapsed #customer-sidebar-toggle {
+      right: 50%;
+      transform: translateX(50%);
     }
 
     #shop-view-container.workspace-sidebar-collapsed .workspace-sidebar-label,
