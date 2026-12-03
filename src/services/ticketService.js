@@ -1,6 +1,60 @@
+const mongoose = require('mongoose');
 const { Customer, ShopCustomer, RepairTicket, User, Subscription } = require('../models');
 const { getPlan } = require('../config/plans');
 const { normalizePhone } = require('../utils/phone');
+
+/**
+ * Resolve technician assignment from user ID and/or direct name & phone inputs.
+ */
+async function resolveTechnicianAssignment(workspaceId, { assignedToUserId, assignedStaffName, assignedStaffPhone }) {
+  let assignedStaff = null;
+  let finalStaffName = (assignedStaffName && assignedStaffName.trim()) || '';
+  let finalStaffPhone = (assignedStaffPhone && assignedStaffPhone.trim()) || '';
+
+  if (assignedToUserId && mongoose.isValidObjectId(assignedToUserId)) {
+    assignedStaff = await User.findOne({ _id: assignedToUserId, workspace: workspaceId });
+    if (assignedStaff && !finalStaffName) {
+      finalStaffName = assignedStaff.name;
+    }
+  }
+
+  if (finalStaffPhone) {
+    const sPhoneNorm = normalizePhone(finalStaffPhone);
+    if (sPhoneNorm.isValid) {
+      finalStaffPhone = sPhoneNorm.e164;
+    }
+  }
+
+  return {
+    assignedTo: assignedStaff ? assignedStaff._id : null,
+    assignedStaff,
+    assignedStaffName: finalStaffName,
+    assignedStaffPhone: finalStaffPhone
+  };
+}
+
+/**
+ * Format assigned technician fields consistently across ticket endpoints.
+ */
+function formatTechnicianFields(ticket) {
+  const populatedUser = ticket.assignedTo && typeof ticket.assignedTo === 'object' && ticket.assignedTo._id
+    ? ticket.assignedTo
+    : null;
+  const staffName = (ticket.assignedStaffName && ticket.assignedStaffName.trim())
+    || (populatedUser && populatedUser.name)
+    || '';
+
+  return {
+    assigned_to_user_id: populatedUser
+      ? populatedUser._id.toString()
+      : (ticket.assignedTo ? ticket.assignedTo.toString() : null),
+    assigned_to_name: staffName || 'Unassigned',
+    assigned_staff_name: staffName,
+    assigned_staff_phone: ticket.assignedStaffPhone || '',
+    assigned_to_email: populatedUser ? (populatedUser.email || '') : '',
+    assigned_to_role: populatedUser ? (populatedUser.role || '') : ''
+  };
+}
 
 const VALID_STATUSES = [
   'RECEIVED',
@@ -107,29 +161,25 @@ async function createTicket(workspaceId, operatorUser, ticketData) {
   );
 
   // 2. Validate technician if assigned via ID or direct fields
-  let assignedStaff = null;
-  let finalStaffName = (assignedStaffName && assignedStaffName.trim()) || '';
-  let finalStaffPhone = (assignedStaffPhone && assignedStaffPhone.trim()) || '';
-
-  if (assignedToUserId) {
-    assignedStaff = await User.findOne({ _id: assignedToUserId, workspace: workspaceId, isActive: true });
-    if (assignedStaff) {
-      if (!finalStaffName) finalStaffName = assignedStaff.name;
-    }
-  }
-
-  // If staff phone is provided, normalize if possible
-  if (finalStaffPhone) {
-    const sPhoneNorm = normalizePhone(finalStaffPhone);
-    if (sPhoneNorm.isValid) {
-      finalStaffPhone = sPhoneNorm.e164;
-    }
-  }
+  const {
+    assignedTo,
+    assignedStaff,
+    assignedStaffName: finalStaffName,
+    assignedStaffPhone: finalStaffPhone
+  } = await resolveTechnicianAssignment(workspaceId, {
+    assignedToUserId,
+    assignedStaffName,
+    assignedStaffPhone
+  });
 
   const ticketNumber = await generateTicketNumber(workspaceId);
-  const cost = estimatedCost !== undefined && estimatedCost !== null && !isNaN(Number(estimatedCost)) 
-    ? Number(estimatedCost) 
+  const parsedCost = estimatedCost !== undefined && estimatedCost !== null && estimatedCost !== ''
+    ? Number(estimatedCost)
     : 0;
+  if (Number.isNaN(parsedCost) || parsedCost < 0) {
+    throw new Error('Estimated cost must be a valid non-negative number.');
+  }
+  const cost = parsedCost;
 
   const ticket = await RepairTicket.create({
     ticketNumber,
@@ -142,7 +192,7 @@ async function createTicket(workspaceId, operatorUser, ticketData) {
     estimatedCost: cost,
     estimatedCompletionDate: estimatedCompletionDate ? new Date(estimatedCompletionDate) : null,
     status: 'RECEIVED',
-    assignedTo: assignedStaff ? assignedStaff._id : null,
+    assignedTo,
     assignedStaffName: finalStaffName,
     assignedStaffPhone: finalStaffPhone,
     timeline: [{
@@ -171,6 +221,8 @@ async function createTicket(workspaceId, operatorUser, ticketData) {
     assignedToUserId: assignedStaff ? assignedStaff._id.toString() : null,
     assignedStaffName: ticket.assignedStaffName,
     assignedStaffPhone: ticket.assignedStaffPhone,
+    assignedToEmail: assignedStaff ? assignedStaff.email : '',
+    assignedToRole: assignedStaff ? assignedStaff.role : '',
     isNewCustomer
   };
 }
@@ -188,7 +240,7 @@ async function listWorkspaceTickets(workspaceId, filters = {}) {
 
   let tickets = await RepairTicket.find(query)
     .populate('customer', 'defaultName phoneE164')
-    .populate('assignedTo', 'name')
+    .populate('assignedTo', 'name email role')
     .sort({ createdAt: -1 });
 
   if (filters.search) {
@@ -197,8 +249,10 @@ async function listWorkspaceTickets(workspaceId, filters = {}) {
       const matchNum = t.ticketNumber && t.ticketNumber.toLowerCase().includes(s);
       const matchBrand = t.brand && t.brand.toLowerCase().includes(s);
       const matchModel = t.model && t.model.toLowerCase().includes(s);
+      const matchTech = (t.assignedStaffName && t.assignedStaffName.toLowerCase().includes(s))
+        || (t.assignedTo && t.assignedTo.name && t.assignedTo.name.toLowerCase().includes(s));
       const matchCust = t.customer && (t.customer.defaultName.toLowerCase().includes(s) || t.customer.phoneE164.includes(s));
-      return matchNum || matchBrand || matchModel || matchCust;
+      return matchNum || matchBrand || matchModel || matchTech || matchCust;
     });
   }
 
@@ -216,18 +270,19 @@ async function listWorkspaceTickets(workspaceId, filters = {}) {
     estimated_cost: t.estimatedCost,
     estimated_completion_date: t.estimatedCompletionDate,
     status: t.status,
-    assigned_to_name: t.assignedStaffName || (t.assignedTo ? t.assignedTo.name : 'Unassigned'),
-    assigned_staff_name: t.assignedStaffName || (t.assignedTo ? t.assignedTo.name : ''),
-    assigned_staff_phone: t.assignedStaffPhone || '',
+    ...formatTechnicianFields(t),
     created_at: t.createdAt,
     updated_at: t.updatedAt
   }));
 }
 
 async function getTicketById(workspaceId, ticketId) {
+  if (!mongoose.isValidObjectId(ticketId)) {
+    throw new Error('Repair ticket not found in this workspace.');
+  }
   const ticket = await RepairTicket.findOne({ _id: ticketId, workspace: workspaceId })
     .populate('customer', 'defaultName phoneE164')
-    .populate('assignedTo', 'name email')
+    .populate('assignedTo', 'name email role')
     .populate('timeline.changedBy', 'name');
 
   if (!ticket) {
@@ -252,10 +307,7 @@ async function getTicketById(workspaceId, ticketId) {
     estimated_cost: ticket.estimatedCost,
     estimated_completion_date: ticket.estimatedCompletionDate,
     status: ticket.status,
-    assigned_to_name: ticket.assignedStaffName || (ticket.assignedTo ? ticket.assignedTo.name : 'Unassigned'),
-    assigned_staff_name: ticket.assignedStaffName || (ticket.assignedTo ? ticket.assignedTo.name : ''),
-    assigned_staff_phone: ticket.assignedStaffPhone || '',
-    assigned_to_email: ticket.assignedTo ? ticket.assignedTo.email : '',
+    ...formatTechnicianFields(ticket),
     created_at: ticket.createdAt,
     updated_at: ticket.updatedAt,
     timeline: (ticket.timeline || []).map(ev => ({
@@ -269,6 +321,9 @@ async function getTicketById(workspaceId, ticketId) {
 }
 
 async function updateTicket(workspaceId, operatorUser, ticketId, updates) {
+  if (!mongoose.isValidObjectId(ticketId)) {
+    throw new Error('Repair ticket not found in this workspace.');
+  }
   const ticket = await RepairTicket.findOne({ _id: ticketId, workspace: workspaceId });
   if (!ticket) {
     throw new Error('Repair ticket not found in this workspace.');
@@ -288,16 +343,44 @@ async function updateTicket(workspaceId, operatorUser, ticketId, updates) {
     }
   }
 
-  if (updates.estimatedCost !== undefined) {
-    ticket.estimatedCost = Number(updates.estimatedCost);
+  if (updates.estimatedCost !== undefined && updates.estimatedCost !== null && updates.estimatedCost !== '') {
+    const parsedCost = Number(updates.estimatedCost);
+    if (Number.isNaN(parsedCost) || parsedCost < 0) {
+      throw new Error('Estimated cost must be a valid non-negative number.');
+    }
+    ticket.estimatedCost = parsedCost;
+  } else if (updates.estimatedCost === '') {
+    ticket.estimatedCost = 0;
   }
 
   if (updates.estimatedCompletionDate !== undefined) {
     ticket.estimatedCompletionDate = updates.estimatedCompletionDate ? new Date(updates.estimatedCompletionDate) : null;
   }
 
-  if (updates.issueDescription) {
+  if (updates.deviceCategory && updates.deviceCategory.trim()) {
+    ticket.deviceCategory = updates.deviceCategory.trim();
+  }
+  if (updates.brand && updates.brand.trim()) {
+    ticket.brand = updates.brand.trim();
+  }
+  if (updates.model && updates.model.trim()) {
+    ticket.model = updates.model.trim();
+  }
+  if (updates.issueDescription && updates.issueDescription.trim()) {
     ticket.issueDescription = updates.issueDescription.trim();
+  }
+
+  const hasTechUpdate = ['assignedToUserId', 'assignedStaffName', 'assignedStaffPhone']
+    .some((k) => Object.prototype.hasOwnProperty.call(updates, k));
+  if (hasTechUpdate) {
+    const resolved = await resolveTechnicianAssignment(workspaceId, {
+      assignedToUserId: updates.assignedToUserId,
+      assignedStaffName: updates.assignedStaffName,
+      assignedStaffPhone: updates.assignedStaffPhone
+    });
+    ticket.assignedTo = resolved.assignedTo;
+    ticket.assignedStaffName = resolved.assignedStaffName;
+    ticket.assignedStaffPhone = resolved.assignedStaffPhone;
   }
 
   if (statusChanged || updates.notes) {
@@ -340,6 +423,9 @@ async function listWorkspaceCustomers(workspaceId) {
 }
 
 async function deleteTicket(workspaceId, ticketId) {
+  if (!mongoose.isValidObjectId(ticketId)) {
+    throw new Error('Repair ticket not found in this workspace.');
+  }
   const ticket = await RepairTicket.findOne({ _id: ticketId, workspace: workspaceId });
   if (!ticket) {
     throw new Error('Repair ticket not found in this workspace.');
@@ -355,6 +441,9 @@ async function deleteTicket(workspaceId, ticketId) {
 }
 
 async function deleteCustomerTicket(customerId, ticketId) {
+  if (!mongoose.isValidObjectId(ticketId)) {
+    throw new Error('Repair ticket not found for this customer.');
+  }
   const ticket = await RepairTicket.findOne({ _id: ticketId, customer: customerId });
   if (!ticket) {
     throw new Error('Repair ticket not found for this customer.');
@@ -373,6 +462,7 @@ module.exports = {
   VALID_STATUSES,
   generateTicketNumber,
   findOrCreateCustomer,
+  formatTechnicianFields,
   createTicket,
   listWorkspaceTickets,
   getTicketById,

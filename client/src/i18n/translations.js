@@ -158,6 +158,11 @@ export const translations = {
     ws_free_limit: 'Free plan limit: 30 tickets per month.',
     ws_used_quota: '{used} / {limit} used',
     ws_unlimited_used: '{used} tickets created',
+    ws_sell_products: 'Sell Products',
+    ws_sell_products_desc: 'Display products (5 on Starter, 25 on Pro, 50 on Business) exclusively to customers with repair tickets at your shop',
+    cp_shop_products: 'Display Products from Your Repair Shop',
+    cp_shop_products_desc: 'Exclusive accessories and items available at shops servicing your device',
+    cp_buy_product_btn: 'Buy / Checkout',
 
     // Status Labels
     status_received: 'Received',
@@ -344,6 +349,11 @@ export const translations = {
     ws_free_limit: 'ಉಚಿತ ಮಿತಿ: ತಿಂಗಳಿಗೆ 30 ಟಿಕೆಟ್‌ಗಳು.',
     ws_used_quota: '{used} / {limit} ಬಳಸಲಾಗಿದೆ',
     ws_unlimited_used: '{used} ಟಿಕೆಟ್‌ಗಳು ರಚಿಸಲಾಗಿದೆ',
+    ws_sell_products: 'ಉತ್ಪನ್ನಗಳನ್ನು ಮಾರಿ',
+    ws_sell_products_desc: 'ನಿಮ್ಮ ಅಂಗಡಿಯಲ್ಲಿ ರಿಪೇರಿ ಟಿಕೆಟ್ ಹೊಂದಿರುವ ಗ್ರಾಹಕರಿಗೆ ಮಾತ್ರ ಉತ್ಪನ್ನಗಳನ್ನು ತೋರಿಸಿ (Starter: 5, Pro: 25, Business: 50)',
+    cp_shop_products: 'ನಿಮ್ಮ ರಿಪೇರಿ ಅಂಗಡಿಯ ಉತ್ಪನ್ನಗಳು',
+    cp_shop_products_desc: 'ನಿಮ್ಮ ಸಾಧನವನ್ನು ರಿಪೇರಿ ಮಾಡುತ್ತಿರುವ ಅಂಗಡಿಯಲ್ಲಿ ಲಭ್ಯವಿರುವ ಉತ್ಪನ್ನಗಳು',
+    cp_buy_product_btn: 'ಖರೀದಿಸಿ / ಚೆಕ್‌ಔಟ್',
 
     // Status Labels
     status_received: 'ಸ್ವೀಕರಿಸಲಾಗಿದೆ',
@@ -530,6 +540,11 @@ export const translations = {
     ws_free_limit: 'मुफ्त प्लान सीमा: प्रति माह 30 टिकट्स।',
     ws_used_quota: '{limit} में से {used} उपयोग में',
     ws_unlimited_used: '{used} टिकट्स बनाए गए',
+    ws_sell_products: 'उत्पाद बेचें',
+    ws_sell_products_desc: 'अपनी दुकान पर रिपेयर टिकट वाले ग्राहकों के लिए उत्पाद प्रदर्शित करें (Starter: 5, Pro: 25, Business: 50)',
+    cp_shop_products: 'आपकी रिपेयर दुकान के उत्पाद',
+    cp_shop_products_desc: 'आपके डिवाइस की सर्विस करने वाली दुकान पर उपलब्ध उत्पाद',
+    cp_buy_product_btn: 'खरीदें / चेकआउट',
 
     // Status Labels
     status_received: 'प्राप्त हुआ',
@@ -643,6 +658,15 @@ export const translations = {
     feat_4_title: 'ఆడిట్ & రియల్-టైమ్ అప్‌డేట్',
     feat_4_desc: 'రిపేర్ ప్రతి దశ స్పష్టంగా రికార్డ్ అవుతుంది.',
 
+    // Showcase
+    showcase_badge: '⚡ డ్యూయల్-పోర్టల్ ప్లాట్‌ఫారమ్',
+    showcase_title: 'రిపేర్ కౌంటర్ ఇరువైపులా కోసం రూపొందించబడింది.',
+    showcase_desc: 'షాప్ యజమానులు వేగంగా టికెట్లు నమోదు చేసి టెక్నీషియన్లను కేటాయిస్తారు. కస్టమర్లు OTP ద్వారా ధృవీకరించి తమ పరికర రిపేర్ స్థితిని లైవ్‌లో చూస్తారు.',
+    launch_demo: 'డెమో వర్క్‌స్పేస్ తెరవండి',
+    track_demo: 'రిపేర్ ట్రాక్ చేయండి',
+    preview_shop_tab: 'షాప్ వర్క్‌స్పేస్ ప్రివ్యూ',
+    preview_track_tab: 'కస్టమర్ ట్రాకింగ్ ప్రివ్యూ',
+
     // Pricing
     pricing_eyebrow: 'స్పష్టమైన సబ్‌స్క్రిప్షన్లు',
     pricing_title: 'ఉచితంగా ప్రారంభించండి, అవసరానికి తగినట్లుగా పెంచండి',
@@ -696,6 +720,22 @@ export const translations = {
     ws_actions_col: 'చర్యలు',
     ws_timeline_btn: 'టైమ్‌లైన్',
     ws_delete_btn: 'తొలగించు',
+    ws_customer_records: '{count} కస్టమర్ రికార్డు(లు)',
+    ws_total_repairs: 'మొత్తం రిపేర్లు',
+    ws_last_interaction: 'చివరి సంప్రదింపు',
+    ws_invite_staff: '+ సిబ్బందిని ఆహ్వానించండి',
+    ws_workshop_team: 'వర్క్‌షాప్ బృందం & సీట్లు',
+    ws_workshop_team_desc: 'టెక్నీషియన్ ఖాతాలు, ఫ్రంట్ డెస్క్ యాక్సెస్ మరియు సీట్ కోటాను నిర్వహించండి',
+    ws_monthly_quota: 'నెలవారీ టికెట్ కోటా',
+    ws_unlimited_tickets: 'మీ ప్రస్తుత ప్లాన్‌లో అపరిమిత టికెట్లు ఉన్నాయి.',
+    ws_free_limit: 'ఉచిత ప్లాన్ పరిమితి: నెలకు 30 టికెట్లు.',
+    ws_used_quota: '{limit} లో {used} ఉపయోగించబడింది',
+    ws_unlimited_used: '{used} టికెట్లు సృష్టించబడ్డాయి',
+    ws_sell_products: 'ఉత్పత్తులు అమ్మండి',
+    ws_sell_products_desc: 'మీ షాప్‌లో రిపేర్ టికెట్ ఉన్న కస్టమర్లకు మాత్రమే ఉత్పత్తులను చూపించండి (Starter: 5, Pro: 25, Business: 50)',
+    cp_shop_products: 'మీ రిపేర్ షాప్ ఉత్పత్తులు',
+    cp_shop_products_desc: 'మీ పరికరాన్ని రిపేర్ చేస్తున్న షాప్‌లో అందుబాటులో ఉన్న ఉత్పత్తులు',
+    cp_buy_product_btn: 'కొనండి / చెక్‌అవుట్',
 
     // Status Labels
     status_received: 'స్వీకరించబడింది',
@@ -809,6 +849,15 @@ export const translations = {
     feat_4_title: 'தணிக்கை & நேரலை தகவல்',
     feat_4_desc: 'பழுதுபார்ப்பின் ஒவ்வொரு கட்டமும் துல்லியமாக பதிவு செய்யப்படுகிறது.',
 
+    // Showcase
+    showcase_badge: '⚡ இரட்டை-போர்டல் தளம்',
+    showcase_title: 'பழுதுபார்ப்பு கவுண்டரின் இரு பக்கங்களுக்கும் உருவாக்கப்பட்டது.',
+    showcase_desc: 'கடை உரிமையாளர்கள் விரைவாக பதிவு செய்து தொழில்நுட்ப வல்லுநர்களை நியமிக்கிறார்கள். வாடிக்கையாளர்கள் OTP மூலம் சரிபார்த்து நேரலையில் பழுது நிலையைப் பார்க்கிறார்கள்.',
+    launch_demo: 'டெமோ பணியிடத்தைத் திறக்கவும்',
+    track_demo: 'பழுதைக் கண்காணிக்கவும்',
+    preview_shop_tab: 'கடை பணியிடம் முன்னோட்டம்',
+    preview_track_tab: 'வாடிக்கையாளர் கண்காணிப்பு முன்னோட்டம்',
+
     // Pricing
     pricing_eyebrow: 'வெளிப்படையான கட்டணங்கள்',
     pricing_title: 'இலவசமாகத் தொடங்குங்கள், தேவைக்கேற்ப வளருங்கள்',
@@ -862,6 +911,22 @@ export const translations = {
     ws_actions_col: 'செயல்கள்',
     ws_timeline_btn: 'வரலாறு',
     ws_delete_btn: 'நீக்கு',
+    ws_customer_records: '{count} வாடிக்கையாளர் பதிவு(கள்)',
+    ws_total_repairs: 'மொத்த பழுதுகள்',
+    ws_last_interaction: 'கடைசி தொடர்பு',
+    ws_invite_staff: '+ ஊழியரை அழைக்கவும்',
+    ws_workshop_team: 'பணிமனை குழு & இடங்கள்',
+    ws_workshop_team_desc: 'தொழில்நுட்ப வல்லுநர் கணக்குகள், அணுகல் மற்றும் இட வரம்பை நிர்வகிக்கவும்',
+    ws_monthly_quota: 'மாதாந்திர டிக்கெட் வரம்பு',
+    ws_unlimited_tickets: 'உங்கள் திட்டத்தில் வரம்பற்ற டிக்கெட்டுகள் உள்ளன.',
+    ws_free_limit: 'இலவச திட்ட வரம்பு: மாதத்திற்கு 30 டிக்கெட்டுகள்.',
+    ws_used_quota: '{limit} இல் {used} பயன்படுத்தப்பட்டது',
+    ws_unlimited_used: '{used} டிக்கெட்டுகள் உருவாக்கப்பட்டன',
+    ws_sell_products: 'பொருட்கள் விற்கவும்',
+    ws_sell_products_desc: 'உங்கள் கடையில் பழுது டிக்கெட் உள்ள வாடிக்கையாளர்களுக்கு மட்டும் பொருட்களைக் காட்டுங்கள் (Starter: 5, Pro: 25, Business: 50)',
+    cp_shop_products: 'உங்கள் பழுது கடையின் பொருட்கள்',
+    cp_shop_products_desc: 'உங்கள் சாதனத்தைப் பழுதுபார்க்கும் கடையில் கிடைக்கும் பொருட்கள்',
+    cp_buy_product_btn: 'வாங்கவும் / செக்அவுட்',
 
     // Status Labels
     status_received: 'பெறப்பட்டது',

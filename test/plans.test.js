@@ -6,7 +6,8 @@ const {
   isValidPlan,
   hasFeature,
   canAddStaff,
-  canAddBranch
+  canAddBranch,
+  canAddProduct
 } = require('../src/config/plans');
 
 describe('SaaS Subscription Plans & Entitlements', () => {
@@ -70,6 +71,21 @@ describe('SaaS Subscription Plans & Entitlements', () => {
     assert.equal(canAddBranch('pro', 1), false);
     assert.equal(canAddBranch('business', 1), true);
     assert.equal(canAddBranch('business', 5), false);
+  });
+
+  test('canAddProduct enforces tier product limits (Free: 0, Starter: 5, Pro: 25, Business: 50)', () => {
+    assert.equal(PLANS.free.maxProducts, 0);
+    assert.equal(PLANS.starter.maxProducts, 5);
+    assert.equal(PLANS.pro.maxProducts, 25);
+    assert.equal(PLANS.business.maxProducts, 50);
+
+    assert.equal(canAddProduct('free', 0), false);
+    assert.equal(canAddProduct('starter', 4), true);
+    assert.equal(canAddProduct('starter', 5), false);
+    assert.equal(canAddProduct('pro', 24), true);
+    assert.equal(canAddProduct('pro', 25), false);
+    assert.equal(canAddProduct('business', 49), true);
+    assert.equal(canAddProduct('business', 50), false);
   });
 
   test('isValidPlan validates identifiers', () => {

@@ -46,6 +46,7 @@ export default function App() {
   const [tickets, setTickets] = useState([]);
   const [staff, setStaff] = useState([]);
   const [customers, setCustomers] = useState([]);
+  const [products, setProducts] = useState([]);
   const [subscription, setSubscription] = useState(null);
 
   // Customer state — persisted in localStorage to survive page refreshes
@@ -59,6 +60,7 @@ export default function App() {
     }
   });
   const [customerTickets, setCustomerTickets] = useState([]);
+  const [customerProducts, setCustomerProducts] = useState([]);
 
   // Session verification state (only true if token exists but cached workspace is missing)
   const [authVerifying, setAuthVerifying] = useState(() => {
@@ -78,6 +80,7 @@ export default function App() {
 
   // Modals
   const [newTicketModalOpen, setNewTicketModalOpen] = useState(false);
+  const [editingTicket, setEditingTicket] = useState(null);
   const [addStaffModalOpen, setAddStaffModalOpen] = useState(false);
   const [timelineModalOpen, setTimelineModalOpen] = useState(false);
   const [selectedTimelineTicket, setSelectedTimelineTicket] = useState(null);
@@ -141,17 +144,19 @@ export default function App() {
       }
 
       // 2. Load auxiliary dashboard metrics in parallel (isolated so any network glitch doesn't log the user out)
-      const [tkRes, stRes, csRes, subRes] = await Promise.allSettled([
+      const [tkRes, stRes, csRes, subRes, prodRes] = await Promise.allSettled([
         api.getTickets(currentToken),
         api.getStaff(currentToken),
         api.getCustomers(currentToken),
-        api.getSubscription(currentToken)
+        api.getSubscription(currentToken),
+        api.getProducts(currentToken)
       ]);
 
       if (tkRes.status === 'fulfilled') setTickets(tkRes.value?.tickets || []);
       if (stRes.status === 'fulfilled') setStaff(stRes.value?.staff || []);
       if (csRes.status === 'fulfilled') setCustomers(csRes.value?.customers || []);
       if (subRes.status === 'fulfilled') setSubscription(subRes.value);
+      if (prodRes.status === 'fulfilled') setProducts(prodRes.value?.products || []);
 
     } catch (err) {
       const msg = (err?.message || '').toLowerCase();
@@ -172,9 +177,10 @@ export default function App() {
     }
 
     try {
-      const [profRes, tkRes] = await Promise.allSettled([
+      const [profRes, tkRes, prodRes] = await Promise.allSettled([
         api.getCustomerProfile(currentToken),
-        api.getCustomerTickets(currentToken)
+        api.getCustomerTickets(currentToken),
+        api.getCustomerProducts(currentToken)
       ]);
 
       if (profRes.status === 'rejected') {
@@ -193,6 +199,10 @@ export default function App() {
 
       if (tkRes.status === 'fulfilled') {
         setCustomerTickets(tkRes.value?.tickets || []);
+      }
+
+      if (prodRes.status === 'fulfilled') {
+        setCustomerProducts(prodRes.value?.products || []);
       }
     } catch (err) {
       const msg = (err?.message || '').toLowerCase();
@@ -293,6 +303,7 @@ export default function App() {
     setTickets([]);
     setStaff([]);
     setCustomers([]);
+    setProducts([]);
     setSubscription(null);
     setAuthVerifying(false);
     showToast('Signed out of shop workspace', 'info');
@@ -333,6 +344,7 @@ export default function App() {
     setCustomerToken('');
     setCustomerProfile(null);
     setCustomerTickets([]);
+    setCustomerProducts([]);
     setAuthVerifying(false);
     showToast('Signed out of repair tracking', 'info');
   };
@@ -342,6 +354,13 @@ export default function App() {
     const data = await api.createTicket(ticketData, shopToken);
     showToast(`Repair ticket ${data.ticket.ticketNumber} created successfully!`, 'success');
     setNewTicketModalOpen(false);
+    await loadShopData(shopToken);
+  };
+
+  const handleUpdateTicket = async (ticketId, updates) => {
+    const data = await api.updateTicket(ticketId, updates, shopToken);
+    showToast(`Ticket #${data.ticket.ticket_number} updated successfully!`, 'success');
+    setEditingTicket(null);
     await loadShopData(shopToken);
   };
 
@@ -381,12 +400,54 @@ export default function App() {
     }
   };
 
-  // Staff invitation
+  // Staff invitation & management
   const handleAddStaff = async (staffPayload) => {
     const data = await api.addStaff(staffPayload, shopToken);
     showToast(`Staff member ${data.staff.name} invited successfully!`, 'success');
     setAddStaffModalOpen(false);
     await loadShopData(shopToken);
+  };
+
+  // Display Products CRUD
+  const handleCreateProduct = async (productPayload) => {
+    const data = await api.createProduct(productPayload, shopToken);
+    showToast(`Product "${data.product.name}" added to Display Products!`, 'success');
+    await loadShopData(shopToken);
+  };
+
+  const handleUpdateProduct = async (productId, productPayload) => {
+    const data = await api.updateProduct(productId, productPayload, shopToken);
+    showToast(`Product "${data.product.name}" updated!`, 'success');
+    await loadShopData(shopToken);
+  };
+
+  const handleDeleteProduct = async (productId, productName) => {
+    if (!window.confirm(`Remove "${productName}" from your Display Products?`)) {
+      return;
+    }
+    try {
+      await api.deleteProduct(productId, shopToken);
+      showToast(`Product "${productName}" removed.`, 'success');
+      await loadShopData(shopToken);
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  };
+
+  const handleToggleStaffStatus = async (staffMember) => {
+    const nextActive = staffMember.isActive === false;
+    try {
+      await api.updateStaff(staffMember.id || staffMember._id, { isActive: nextActive }, shopToken);
+      showToast(
+        nextActive
+          ? `${staffMember.name} reactivated as an active team member!`
+          : `${staffMember.name} moved to standby.`,
+        'success'
+      );
+      await loadShopData(shopToken);
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
   };
 
   // Plan switch
@@ -481,9 +542,21 @@ export default function App() {
             tickets={tickets}
             staff={staff}
             customers={customers}
+            products={products}
             subscription={subscription}
-            onOpenNewTicketModal={() => setNewTicketModalOpen(true)}
+            onOpenNewTicketModal={() => {
+              setEditingTicket(null);
+              setNewTicketModalOpen(true);
+            }}
+            onOpenEditTicketModal={(ticket) => {
+              setEditingTicket(ticket);
+              setNewTicketModalOpen(true);
+            }}
             onOpenAddStaffModal={() => setAddStaffModalOpen(true)}
+            onToggleStaffStatus={handleToggleStaffStatus}
+            onCreateProduct={handleCreateProduct}
+            onUpdateProduct={handleUpdateProduct}
+            onDeleteProduct={handleDeleteProduct}
             onOpenTimelineModal={handleOpenTimeline}
             onUpdateTicketStatus={handleUpdateTicketStatus}
             onDeleteTicket={handleDeleteShopTicket}
@@ -496,6 +569,7 @@ export default function App() {
           <CustomerPortal 
             customerProfile={customerProfile}
             tickets={customerTickets}
+            shopProducts={customerProducts}
             onDeleteTicket={handleDeleteCustomerTicket}
           />
         ) : (
@@ -536,8 +610,13 @@ export default function App() {
       {/* Modals */}
       <NewTicketModal 
         isOpen={newTicketModalOpen}
-        onClose={() => setNewTicketModalOpen(false)}
+        onClose={() => {
+          setNewTicketModalOpen(false);
+          setEditingTicket(null);
+        }}
+        initialTicket={editingTicket}
         onCreateTicket={handleCreateTicket}
+        onUpdateTicket={handleUpdateTicket}
         staffList={staff}
         showToast={showToast}
       />

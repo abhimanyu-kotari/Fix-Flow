@@ -30,6 +30,7 @@ async function getWorkspace(workspaceId) {
       priceMonthlyInr: plan.priceMonthlyInr,
       maxStaff: plan.maxStaff,
       maxBranches: plan.maxBranches,
+      maxProducts: plan.maxProducts,
       features: plan.features
     }
   };
@@ -128,6 +129,17 @@ async function updateStaff(workspaceId, operatorUser, staffId, updates) {
   if (typeof updates.isActive === 'boolean') {
     if (!['OWNER', 'MANAGER'].includes(operatorUser.role)) {
       throw new Error('Unauthorized to modify staff status.');
+    }
+    if (updates.isActive === true && !targetUser.isActive) {
+      const sub = await Subscription.findOne({ workspace: workspaceId });
+      const planId = sub ? sub.planId : 'free';
+      const plan = getPlan(planId);
+      const activeCount = await User.countDocuments({ workspace: workspaceId, isActive: true });
+      if (!canAddStaff(planId, activeCount)) {
+        throw new Error(
+          `Plan Limit Exceeded: Your current ${plan.name} plan permits up to ${plan.maxStaff} active staff account(s). Please upgrade your plan to reactivate this member.`
+        );
+      }
     }
     targetUser.isActive = updates.isActive;
   }

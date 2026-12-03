@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import SellProductsPanel from './SellProductsPanel';
 
 const ALL_STATUSES = ['ALL', 'RECEIVED', 'DIAGNOSING', 'IN_PROGRESS', 'WAITING_PARTS', 'COMPLETED', 'DELIVERED', 'CANCELLED'];
 
@@ -27,6 +28,7 @@ const PLANS_DATA = [
       { text: 'Regional Multilingual Support (5 Languages)', included: true },
       { text: 'Repair Status History & Audit Trail', included: true },
       { text: 'Customer Phone Deduplication', included: true },
+      { text: 'Display & Sell Products Storefront', included: false },
       { text: 'SMS & WhatsApp Notifications', included: false },
       { text: 'Parts Inventory & Stock Control', included: false },
       { text: 'Repair Passport & Advanced Analytics', included: false },
@@ -54,6 +56,7 @@ const PLANS_DATA = [
       { text: 'Repair Estimates & Invoicing', included: true },
       { text: 'Basic Workshop Analytics & Reports', included: true },
       { text: 'Technician Role Permissions', included: true },
+      { text: 'Display & Sell up to 5 Products', included: true },
       { text: 'Parts Inventory & Stock Control', included: false },
     ],
     highlights: [
@@ -80,6 +83,7 @@ const PLANS_DATA = [
       { text: 'SMS & WhatsApp Customer Alerts', included: true },
       { text: 'Priority Email & WhatsApp Support', included: true },
       { text: 'Custom Workshop Branding on Receipts', included: true },
+      { text: 'Display & Sell up to 25 Products (20+)', included: true },
       { text: 'Multi-Branch Management', included: false },
     ],
     highlights: [
@@ -106,6 +110,7 @@ const PLANS_DATA = [
       { text: 'Repair Passport & Digital Warranty Proof', included: true },
       { text: 'Dedicated Account Manager & 24/7 SLA', included: true },
       { text: 'Custom Invoices, Receipts & Webhook Integrations', included: true },
+      { text: 'Display & Sell up to 50 Products', included: true },
       { text: 'Enterprise Role-Based Access Controls', included: true },
     ],
     highlights: [
@@ -161,9 +166,15 @@ export default function ShopWorkspace({
   tickets = [],
   staff = [],
   customers = [],
+  products = [],
   subscription,
   onOpenNewTicketModal,
+  onOpenEditTicketModal,
   onOpenAddStaffModal,
+  onToggleStaffStatus,
+  onCreateProduct,
+  onUpdateProduct,
+  onDeleteProduct,
   onOpenTimelineModal,
   onUpdateTicketStatus,
   onDeleteTicket,
@@ -279,8 +290,14 @@ export default function ShopWorkspace({
   const isFreePlan = currentTierId === 'free';
   const isUnlimited = !isFreePlan || Boolean(currentPlan?.unlimitedTickets);
   const ticketLimit = currentPlan?.maxTicketsPerMonth || 30;
-  const ticketsUsed = subscription?.usage?.tickets?.totalCreated ?? (subscription?.usage?.ticketsThisMonth || tickets.length);
+  const ticketsUsed = subscription?.usage?.tickets?.ticketsThisMonth ?? subscription?.usage?.tickets?.totalCreated ?? tickets.length;
   const maxStaff = currentPlan?.maxStaff || (currentTierId === 'business' ? 25 : currentTierId === 'pro' ? 10 : currentTierId === 'starter' ? 3 : 1);
+  const maxProducts = currentPlan?.maxProducts ?? (currentTierId === 'business' ? 50 : currentTierId === 'pro' ? 25 : currentTierId === 'starter' ? 5 : 0);
+  const isProductsLocked = maxProducts <= 0;
+  const activeStaffCount = useMemo(() => staff.filter((s) => s.isActive !== false).length, [staff]);
+  const currentRole = (workspace?.role || repairer?.role || 'OWNER').toUpperCase();
+  const canManageStaff = ['OWNER', 'MANAGER'].includes(currentRole);
+  const isOwner = currentRole === 'OWNER';
 
   // Active Repairs (not delivered / cancelled)
   const activeRepairsCount = useMemo(() => {
@@ -317,7 +334,9 @@ export default function ShopWorkspace({
         (tItem.customer_name && tItem.customer_name.toLowerCase().includes(q)) ||
         (tItem.customer_phone && tItem.customer_phone.includes(q)) ||
         (tItem.brand && tItem.brand.toLowerCase().includes(q)) ||
-        (tItem.model && tItem.model.toLowerCase().includes(q));
+        (tItem.model && tItem.model.toLowerCase().includes(q)) ||
+        (tItem.assigned_staff_name && tItem.assigned_staff_name.toLowerCase().includes(q)) ||
+        (tItem.assigned_staff_phone && tItem.assigned_staff_phone.includes(q));
       return matchesStatus && matchesSearch;
     });
   }, [tickets, statusFilter, searchQuery]);
@@ -418,6 +437,26 @@ export default function ShopWorkspace({
               </svg>
             </span>
             <span>{t('ws_team')}</span>
+          </button>
+
+          <button 
+            type="button" 
+            className={`workspace-nav-item cursor-pointer ${activeTab === 'products' ? 'workspace-nav-active' : ''}`}
+            onClick={() => setActiveTab('products')}
+          >
+            <span className="workspace-nav-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 7h12l1 12H5L6 7Zm3 0a3 3 0 0 1 6 0" />
+              </svg>
+            </span>
+            <span className="flex items-center justify-between flex-1 gap-2">
+              <span>{t('ws_sell_products')}</span>
+              {isProductsLocked && (
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30" title="Upgrade plan to unlock">
+                  🔒
+                </span>
+              )}
+            </span>
           </button>
         </div>
 
@@ -596,9 +635,9 @@ export default function ShopWorkspace({
               </div>
               <div className="workspace-stat-widget">
                 <span>{t('stat_staff_members')}</span>
-                <strong id="overview-staff-members">{staff.length}</strong>
+                <strong id="overview-staff-members">{activeStaffCount}</strong>
                 <small id="overview-staff-capacity">
-                  {t('stat_seats_occupied', { current: staff.length, max: maxStaff })}
+                  {t('stat_seats_occupied', { current: activeStaffCount, max: maxStaff })}
                 </small>
               </div>
               <div className="workspace-stat-widget">
@@ -662,12 +701,12 @@ export default function ShopWorkspace({
                     <div className="workspace-empty-state">{t('ws_no_activity')}</div>
                   ) : (
                     recentTickets.map(tItem => {
-                      const dotClass = tItem.status === 'IN_PROGRESS' 
-                        ? 'progress' 
-                        : tItem.status === 'COMPLETED' 
-                          ? 'complete' 
-                          : tItem.status === 'DELIVERED' 
-                            ? 'delivered' 
+                      const dotClass = ['IN_PROGRESS', 'DIAGNOSING', 'WAITING_PARTS'].includes(tItem.status)
+                        ? 'progress'
+                        : tItem.status === 'COMPLETED'
+                          ? 'complete'
+                          : tItem.status === 'DELIVERED'
+                            ? 'delivered'
                             : 'pending';
                       return (
                         <div key={tItem.id || tItem._id} className="workspace-activity-item">
@@ -675,7 +714,11 @@ export default function ShopWorkspace({
                           <div>
                             <strong>Ticket #{tItem.ticket_number} • {getTranslatedStatus(tItem.status, t)}</strong>
                             <small>
-                              {tItem.assigned_staff_name ? `Assigned to ${tItem.assigned_staff_name}` : 'No technician assigned'}
+                              {(() => {
+                                const techName = tItem.assigned_staff_name || (tItem.assigned_to_name && tItem.assigned_to_name !== 'Unassigned' ? tItem.assigned_to_name : '');
+                                if (!techName) return 'No technician assigned';
+                                return `Assigned to ${techName}${tItem.assigned_staff_phone ? ` (${tItem.assigned_staff_phone})` : ''}`;
+                              })()}
                               {tItem.customer_name ? ` • ${tItem.customer_name}` : ''}
                             </small>
                           </div>
@@ -708,12 +751,12 @@ export default function ShopWorkspace({
                   <div className="workspace-empty-state">{t('ws_no_tickets')}</div>
                 ) : (
                   recentTickets.map(tItem => {
-                    const badgeClass = tItem.status === 'IN_PROGRESS' 
-                      ? 'is-progress' 
-                      : tItem.status === 'COMPLETED' 
-                        ? 'is-complete' 
-                        : tItem.status === 'DELIVERED' 
-                          ? 'is-delivered' 
+                    const badgeClass = ['IN_PROGRESS', 'DIAGNOSING', 'WAITING_PARTS'].includes(tItem.status)
+                      ? 'is-progress'
+                      : tItem.status === 'COMPLETED'
+                        ? 'is-complete'
+                        : tItem.status === 'DELIVERED'
+                          ? 'is-delivered'
                           : '';
                     return (
                       <div key={tItem.id || tItem._id} className="workspace-ticket-item">
@@ -726,7 +769,14 @@ export default function ShopWorkspace({
                           <strong>{tItem.brand || ''} {tItem.model || ''}</strong>
                           <small>{tItem.device_category || 'Device'}</small>
                         </div>
-                        <span>{tItem.assigned_staff_name || 'Unassigned'}</span>
+                        <div>
+                          <strong>
+                            {tItem.assigned_staff_name || (tItem.assigned_to_name && tItem.assigned_to_name !== 'Unassigned' ? tItem.assigned_to_name : 'Unassigned')}
+                          </strong>
+                          {(tItem.assigned_staff_phone || tItem.assigned_to_role || tItem.assigned_to_email) && (
+                            <small>{tItem.assigned_staff_phone || tItem.assigned_to_email || tItem.assigned_to_role}</small>
+                          )}
+                        </div>
                         <strong>₹{(tItem.estimated_cost || 0).toLocaleString()}</strong>
                         <span className={`workspace-status-badge ${badgeClass}`}>
                           {getTranslatedStatus(tItem.status, t)}
@@ -838,7 +888,38 @@ export default function ShopWorkspace({
                               {tItem.issue_description || '—'}
                             </td>
                             <td className="py-4 px-5 text-slate-300">
-                              {tItem.assigned_staff_name || 'Unassigned'}
+                              {(() => {
+                                const techName = tItem.assigned_staff_name || (tItem.assigned_to_name && tItem.assigned_to_name !== 'Unassigned' ? tItem.assigned_to_name : '');
+                                if (!techName) {
+                                  return (
+                                    <span className="inline-block text-slate-500 border border-dashed border-slate-700 rounded-xl px-2.5 py-1 text-[11px] italic">
+                                      Unassigned
+                                    </span>
+                                  );
+                                }
+                                return (
+                                  <div className="inline-flex items-center gap-2.5 bg-[#1B2028] border border-[#292F39] px-2.5 py-1.5 rounded-xl">
+                                    <div className="w-6 h-6 rounded-lg bg-gradient-to-tr from-indigo-600 to-sky-500 text-white font-bold text-[10px] flex items-center justify-center flex-shrink-0">
+                                      {techName.charAt(0).toUpperCase()}
+                                    </div>
+                                    <div className="min-w-0">
+                                      <div className="flex items-center gap-1.5">
+                                        <span className="font-bold text-white text-xs truncate">{techName}</span>
+                                        {tItem.assigned_to_role && (
+                                          <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                                            {tItem.assigned_to_role}
+                                          </span>
+                                        )}
+                                      </div>
+                                      {(tItem.assigned_staff_phone || tItem.assigned_to_email) && (
+                                        <div className="font-mono text-[10px] text-slate-400 truncate mt-0.5">
+                                          {tItem.assigned_staff_phone || tItem.assigned_to_email}
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
+                                );
+                              })()}
                             </td>
                             <td className="py-4 px-5 font-mono font-bold text-emerald-400">
                               ₹{(tItem.estimated_cost || 0).toLocaleString()}
@@ -856,6 +937,19 @@ export default function ShopWorkspace({
                             </td>
                             <td className="py-4 px-5 text-right">
                               <div className="flex items-center justify-end gap-2">
+                                {onOpenEditTicketModal && (
+                                  <button
+                                    type="button"
+                                    onClick={() => onOpenEditTicketModal(tItem)}
+                                    className="text-xs font-bold text-sky-400 hover:text-sky-300 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 px-2.5 py-1.5 rounded-xl transition flex items-center gap-1 cursor-pointer"
+                                    title="Edit Ticket Cost, Issue, or Technician"
+                                  >
+                                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                                      <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                    </svg>
+                                    <span>Edit</span>
+                                  </button>
+                                )}
                                 <button 
                                   type="button"
                                   onClick={() => onOpenTimelineModal(tItem)}
@@ -986,13 +1080,15 @@ export default function ShopWorkspace({
                 <h2 className="text-xl font-black text-white tracking-tight">{t('ws_workshop_team')}</h2>
                 <p className="text-xs text-slate-400 mt-0.5">{t('ws_workshop_team_desc')}</p>
               </div>
-              <button 
-                type="button"
-                onClick={onOpenAddStaffModal}
-                className="workspace-primary-action cursor-pointer hover:opacity-90 transition"
-              >
-                <span>+</span> {t('ws_invite_staff').replace(/^\+\s*/, '')}
-              </button>
+              {canManageStaff && (
+                <button 
+                  type="button"
+                  onClick={onOpenAddStaffModal}
+                  className="workspace-primary-action cursor-pointer hover:opacity-90 transition"
+                >
+                  <span>+</span> {t('ws_invite_staff').replace(/^\+\s*/, '')}
+                </button>
+              )}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -1009,12 +1105,44 @@ export default function ShopWorkspace({
                       </span>
                     </div>
                     <p className="text-xs text-slate-400 truncate mt-0.5">{s.email}</p>
-                    <p className="text-[11px] text-slate-500 mt-2">Active Workshop Member</p>
+                    <div className="flex items-center justify-between gap-2 mt-2">
+                      <p className={`text-[11px] font-medium ${s.isActive === false ? 'text-amber-400' : 'text-emerald-400'}`}>
+                        {s.isActive === false ? 'Standby (Inactive Seat)' : 'Active Workshop Member'}
+                      </p>
+                      {canManageStaff && s.role !== 'OWNER' && onToggleStaffStatus && (
+                        <button
+                          type="button"
+                          onClick={() => onToggleStaffStatus(s)}
+                          className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border transition cursor-pointer ${
+                            s.isActive === false
+                              ? 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border-emerald-500/30'
+                              : 'bg-zinc-800 hover:bg-zinc-700 text-slate-300 border-zinc-700'
+                          }`}
+                        >
+                          {s.isActive === false ? 'Activate' : 'Set Standby'}
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
               ))}
             </div>
           </div>
+        )}
+
+        {/* TAB 4B: SELL PRODUCTS (TIER-GATED DISPLAY PRODUCTS) */}
+        {activeTab === 'products' && (
+          <SellProductsPanel
+            products={products}
+            maxProducts={maxProducts}
+            planName={currentPlan?.name || 'Free'}
+            isLocked={isProductsLocked}
+            onUpgradePlan={() => setActiveTab('subscription')}
+            onCreateProduct={onCreateProduct}
+            onUpdateProduct={onUpdateProduct}
+            onDeleteProduct={onDeleteProduct}
+            showToast={showToast}
+          />
         )}
 
         {/* TAB 5: SHOP SETTINGS & PLANS */}
@@ -1111,17 +1239,17 @@ export default function ShopWorkspace({
 
                     <button 
                       type="button"
-                      disabled={isActive}
+                      disabled={isActive || !isOwner}
                       onClick={() => setSelectedPlanForModal(plan)}
-                      className={`mt-6 w-full py-2.5 px-4 rounded-xl text-xs font-bold transition cursor-pointer ${
-                        isActive 
+                      className={`mt-6 w-full py-2.5 px-4 rounded-xl text-xs font-bold transition ${
+                        isActive || !isOwner
                           ? 'bg-[#1B2028] text-slate-400 cursor-default border border-[#292F39]' 
                           : targetTierIndex < currentTierIndex
-                            ? 'bg-zinc-800 hover:bg-zinc-700 text-slate-200 border border-zinc-700 shadow-md'
-                            : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-500/25'
+                            ? 'bg-zinc-800 hover:bg-zinc-700 text-slate-200 border border-zinc-700 shadow-md cursor-pointer'
+                            : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-500/25 cursor-pointer'
                       }`}
                     >
-                      {buttonText}
+                      {isActive ? buttonText : (!isOwner ? 'Owner Only' : buttonText)}
                     </button>
                   </div>
                 );
@@ -1215,14 +1343,14 @@ export default function ShopWorkspace({
               </div>
 
               {/* Deactivation Notice if switching down to Free with > 1 staff */}
-              {selectedPlanForModal.id === 'free' && staff.length > 1 && (
+              {selectedPlanForModal.id === 'free' && activeStaffCount > 1 && (
                 <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs space-y-1">
                   <div className="font-bold flex items-center gap-1.5 text-amber-300">
                     <span>⚠️</span>
                     <span>Staff Quota Notice</span>
                   </div>
                   <p className="text-[11px] text-amber-200/90 leading-relaxed">
-                    Your workshop currently has {staff.length} staff members. The Free plan includes 1 owner seat. Extra staff members will be placed on standby and can be restored anytime by upgrading to Starter or Pro.
+                    Your workshop currently has {activeStaffCount} active staff members. The Free plan includes 1 owner seat. Extra staff members will be placed on standby and can be restored anytime by upgrading to Starter or Pro.
                   </p>
                 </div>
               )}

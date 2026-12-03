@@ -8,6 +8,7 @@ const Customer = require('./Customer');
 const ShopCustomer = require('./ShopCustomer');
 const RepairTicket = require('./RepairTicket');
 const OtpVerification = require('./OtpVerification');
+const Product = require('./Product');
 
 let isConnected = false;
 
@@ -36,5 +37,6 @@ module.exports = {
   Customer,
   ShopCustomer,
   RepairTicket,
-  OtpVerification
+  OtpVerification,
+  Product
 };

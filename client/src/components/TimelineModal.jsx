@@ -51,6 +51,38 @@ export default function TimelineModal({ isOpen, onClose, ticket }) {
           </button>
         </div>
 
+        {/* Assigned Technician Info Strip */}
+        {(() => {
+          const techName = ticket.assigned_staff_name || (ticket.assigned_to_name && ticket.assigned_to_name !== 'Unassigned' ? ticket.assigned_to_name : '');
+          const techContact = ticket.assigned_staff_phone || ticket.assigned_to_email || '';
+          return (
+            <div className="mb-4 px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-7 h-7 rounded-xl bg-gradient-to-tr from-blue-600 to-sky-400 text-white font-bold text-[11px] flex items-center justify-center flex-shrink-0">
+                  {techName ? techName.charAt(0).toUpperCase() : '?'}
+                </div>
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">{t('ws_tech_col')}</span>
+                  <span className="font-bold text-slate-900 truncate block">
+                    {techName || 'Unassigned'}
+                    {ticket.assigned_to_role ? ` (${ticket.assigned_to_role})` : ''}
+                  </span>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 flex-shrink-0">
+                <span className="font-mono text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-xl border border-emerald-200">
+                  ₹{(ticket.estimated_cost || 0).toLocaleString()}
+                </span>
+                {techContact && (
+                  <span className="font-mono text-[11px] text-slate-600 bg-white px-2.5 py-1 rounded-xl border border-slate-200">
+                    {techContact}
+                  </span>
+                )}
+              </div>
+            </div>
+          );
+        })()}
+
         <div className="space-y-4 max-h-96 overflow-y-auto pr-2">
           {(!ticket.timeline || ticket.timeline.length === 0) ? (
             <p className="text-xs text-slate-400 py-6 text-center">No timeline events recorded yet.</p>

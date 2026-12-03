@@ -1,4 +1,4 @@
-const { Subscription, User, RepairTicket } = require('../models');
+const { Subscription, User, RepairTicket, Product } = require('../models');
 const { PLANS, getPlan, isValidPlan } = require('../config/plans');
 
 async function getWorkspaceSubscription(workspaceId) {
@@ -9,7 +9,15 @@ async function getWorkspaceSubscription(workspaceId) {
 
   const currentPlan = getPlan(sub.planId);
   const currentStaffCount = await User.countDocuments({ workspace: workspaceId, isActive: true });
+  const totalProducts = await Product.countDocuments({ workspace: workspaceId });
   const totalTickets = await RepairTicket.countDocuments({ workspace: workspaceId });
+  const monthStart = new Date();
+  monthStart.setDate(1);
+  monthStart.setHours(0, 0, 0, 0);
+  const ticketsThisMonth = await RepairTicket.countDocuments({
+    workspace: workspaceId,
+    createdAt: { $gte: monthStart }
+  });
 
   const usage = {
     staff: {
@@ -21,8 +29,14 @@ async function getWorkspaceSubscription(workspaceId) {
       current: 1,
       max: currentPlan.maxBranches
     },
+    products: {
+      current: totalProducts,
+      max: currentPlan.maxProducts,
+      unlocked: currentPlan.maxProducts > 0
+    },
     tickets: {
       totalCreated: totalTickets,
+      ticketsThisMonth,
       unlimited: currentPlan.unlimitedTickets,
       monthlyLimit: currentPlan.maxTicketsPerMonth
     }
@@ -82,6 +96,16 @@ async function updateWorkspacePlan(workspaceId, operatorUser, targetPlanId, opti
       throw new Error(
         `Cannot switch to ${targetPlan.name} plan: Workspace currently has ${currentStaffCount} active staff member(s), but ${targetPlan.name} allows a maximum of ${targetPlan.maxStaff}. Please deactivate excess staff accounts first.`
       );
+    }
+  } else if (currentStaffCount < targetPlan.maxStaff) {
+    // Restore previously standby staff members up to the target plan's seat limit
+    const inactiveNonOwners = await User.find({ workspace: workspaceId, role: { $ne: 'OWNER' }, isActive: false }).sort({ updatedAt: -1, createdAt: 1 });
+    let availableSeats = targetPlan.maxStaff - currentStaffCount;
+    for (const staffMember of inactiveNonOwners) {
+      if (availableSeats <= 0) break;
+      staffMember.isActive = true;
+      await staffMember.save();
+      availableSeats--;
     }
   }
 

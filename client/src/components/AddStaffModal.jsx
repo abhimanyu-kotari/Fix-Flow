@@ -98,7 +98,7 @@ export default function AddStaffModal({ isOpen, onClose, onAddStaff, showToast }
               className="w-full bg-white border border-slate-200/90 rounded-2xl px-3.5 py-2.5 text-xs font-semibold text-slate-800 shadow-xs focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition"
             >
               <option value="TECHNICIAN">Technician (View &amp; Update Assigned Tickets)</option>
-              <option value="OWNER">Shop Co-Owner / Manager (Full Access)</option>
+              <option value="MANAGER">Manager (Manage Tickets &amp; Staff)</option>
             </select>
           </div>
 

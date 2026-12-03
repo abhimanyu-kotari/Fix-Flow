@@ -49,12 +49,12 @@ export const api = {
       return await apiRequest('/auth/register-owner', {
         method: 'POST',
         body: JSON.stringify({
-          name: 'Metro Mobile Repair',
-          ownerName: 'Demo Owner',
-          ownerEmail: DEMO_EMAIL,
-          ownerPassword: DEMO_PASSWORD,
-          phone: '9000000000',
-          address: '1 Demo Street, Bangalore'
+          shopName: 'Metro Mobile Repair',
+          name: 'Demo Owner',
+          email: DEMO_EMAIL,
+          password: DEMO_PASSWORD,
+          shopPhone: '9000000000',
+          shopAddress: '1 Demo Street, Bangalore'
         })
       });
     }
@@ -93,6 +93,10 @@ export const api = {
   updateTicketStatus: (ticketId, newStatus, token) =>
     apiRequest(`/tickets/${ticketId}`, { method: 'PATCH', body: JSON.stringify({ status: newStatus }) }, token),
 
+  // App.jsx calls: api.updateTicket(ticketId, updates, shopToken)
+  updateTicket: (ticketId, updates, token) =>
+    apiRequest(`/tickets/${ticketId}`, { method: 'PATCH', body: JSON.stringify(updates) }, token),
+
   // App.jsx calls: api.deleteShopTicket(ticketId, shopToken)
   deleteShopTicket: (ticketId, token) =>
     apiRequest(`/tickets/${ticketId}`, { method: 'DELETE' }, token),
@@ -109,6 +113,10 @@ export const api = {
   // App.jsx calls: api.addStaff(staffPayload, shopToken)
   addStaff: (staffPayload, token) =>
     apiRequest('/workspace/staff', { method: 'POST', body: JSON.stringify(staffPayload) }, token),
+
+  // App.jsx calls: api.updateStaff(staffId, updates, shopToken)
+  updateStaff: (staffId, updates, token) =>
+    apiRequest(`/workspace/staff/${staffId}`, { method: 'PATCH', body: JSON.stringify(updates) }, token),
 
   // ── Customers (Shop View) ─────────────────────────────────────────────
   // App.jsx calls: api.getCustomers(token)
@@ -135,4 +143,20 @@ export const api = {
   // App.jsx calls: api.deleteCustomerTicket(ticketId, customerToken)
   deleteCustomerTicket: (ticketId, token) =>
     apiRequest(`/track/tickets/${ticketId}`, { method: 'DELETE' }, token),
+
+  // ── Display Products (Shop & Scoped Customer View) ────────────────────
+  getProducts: (token) =>
+    apiRequest('/products', { method: 'GET' }, token),
+
+  createProduct: (payload, token) =>
+    apiRequest('/products', { method: 'POST', body: JSON.stringify(payload) }, token),
+
+  updateProduct: (productId, payload, token) =>
+    apiRequest(`/products/${productId}`, { method: 'PATCH', body: JSON.stringify(payload) }, token),
+
+  deleteProduct: (productId, token) =>
+    apiRequest(`/products/${productId}`, { method: 'DELETE' }, token),
+
+  getCustomerProducts: (token) =>
+    apiRequest('/track/products', { method: 'GET' }, token),
 };

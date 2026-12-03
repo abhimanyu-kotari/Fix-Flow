@@ -3,10 +3,10 @@
  * 
  * Rules & Requirements:
  * - Free: ₹0/month, 1 owner account (no additional staff), 1 branch,
- *   core repair management, customer tracking, and up to 30 tickets/month.
- * - Starter: ₹199/month, unlimited tickets, up to 3 staff accounts, basic reports, SMS alerts.
- * - Pro: ₹499/month, up to 10 staff accounts, inventory, Repair Passport, advanced reports.
- * - Business: ₹999/month, multiple branches (up to 5), 25 staff accounts, advanced analytics, priority support.
+ *   core repair management, customer tracking, up to 30 tickets/month (Sell Products locked).
+ * - Starter: ₹199/month, unlimited tickets, up to 3 staff accounts, 5 display products, basic reports, SMS alerts.
+ * - Pro: ₹499/month, up to 10 staff accounts, 25 display products (20+), inventory, Repair Passport, advanced reports.
+ * - Business: ₹999/month, multiple branches (up to 5), 25 staff accounts, 50 display products, advanced analytics, priority support.
  */
 
 const PLANS = {
@@ -16,11 +16,13 @@ const PLANS = {
     priceMonthlyInr: 0,
     maxStaff: 1, // Owner account only
     maxBranches: 1,
+    maxProducts: 0, // Sell Products locked on Free tier
     unlimitedTickets: false,
     maxTicketsPerMonth: 30,
     features: {
       coreRepairManagement: true,
       customerTracking: true,
+      displayProducts: false,
       basicReports: false,
       smsNotifications: false,
       inventoryManagement: false,
@@ -37,11 +39,13 @@ const PLANS = {
     priceMonthlyInr: 199,
     maxStaff: 3,
     maxBranches: 1,
+    maxProducts: 5,
     unlimitedTickets: true,
     maxTicketsPerMonth: null,
     features: {
       coreRepairManagement: true,
       customerTracking: true,
+      displayProducts: true,
       basicReports: true,
       smsNotifications: true,
       inventoryManagement: false,
@@ -58,11 +62,13 @@ const PLANS = {
     priceMonthlyInr: 499,
     maxStaff: 10,
     maxBranches: 1,
+    maxProducts: 25,
     unlimitedTickets: true,
     maxTicketsPerMonth: null,
     features: {
       coreRepairManagement: true,
       customerTracking: true,
+      displayProducts: true,
       basicReports: true,
       smsNotifications: true,
       inventoryManagement: true,
@@ -79,11 +85,13 @@ const PLANS = {
     priceMonthlyInr: 999,
     maxStaff: 25,
     maxBranches: 5,
+    maxProducts: 50,
     unlimitedTickets: true,
     maxTicketsPerMonth: null,
     features: {
       coreRepairManagement: true,
       customerTracking: true,
+      displayProducts: true,
       basicReports: true,
       smsNotifications: true,
       inventoryManagement: true,
@@ -144,11 +152,22 @@ function canAddBranch(planId, currentBranchCount) {
   return currentBranchCount < plan.maxBranches;
 }
 
+/**
+ * Check if current display product count is within the plan allowance
+ * @param {string} planId
+ * @param {number} currentProductCount
+ */
+function canAddProduct(planId, currentProductCount) {
+  const plan = getPlan(planId);
+  return currentProductCount < (plan.maxProducts || 0);
+}
+
 module.exports = {
   PLANS,
   getPlan,
   isValidPlan,
   hasFeature,
   canAddStaff,
-  canAddBranch
+  canAddBranch,
+  canAddProduct
 };

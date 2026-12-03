@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function Navbar({
@@ -16,6 +16,30 @@ export default function Navbar({
   const [shopMenuOpen, setShopMenuOpen] = useState(false);
   const [custMenuOpen, setCustMenuOpen] = useState(false);
   const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const navActionsRef = useRef(null);
+
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (navActionsRef.current && !navActionsRef.current.contains(e.target)) {
+        setLangMenuOpen(false);
+        setCustMenuOpen(false);
+        setShopMenuOpen(false);
+      }
+    };
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') {
+        setLangMenuOpen(false);
+        setCustMenuOpen(false);
+        setShopMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, []);
 
   const isShopLoggedIn = portal === 'shop' && shopToken && workspace;
   const isCustLoggedIn = portal === 'track' && customerToken;
@@ -80,7 +104,7 @@ export default function Navbar({
         )}
 
         {/* Right Header Actions */}
-        <div id="header-user-area" className="flex items-center gap-2.5 sm:gap-3">
+        <div id="header-user-area" ref={navActionsRef} className="flex items-center gap-2.5 sm:gap-3">
 
           {/* Multilingual Selector Dropdown */}
           <div className="relative">

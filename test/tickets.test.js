@@ -287,6 +287,221 @@ describe('Phase 3: Customer Registration & Repair Ticket Engine (MongoDB)', () =
     assert.equal(getData.ticket.assigned_staff_phone, '+919811122233');
   });
 
+  test('POST /api/tickets with assignedToUserId displays technician details across list, detail, and customer track APIs', async () => {
+    const staffRes = await fetch(`${baseUrl}/api/workspace/staff`, {
+      headers: { Authorization: `Bearer ${shop1Token}` }
+    });
+    const staffData = await staffRes.json();
+    const ownerUser = staffData.staff[0];
+    assert.ok(ownerUser && ownerUser.id);
+
+    const createRes = await fetch(`${baseUrl}/api/tickets`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${shop1Token}`
+      },
+      body: JSON.stringify({
+        customerPhone: '9822334455',
+        customerName: 'Asha Devi',
+        brand: 'OnePlus',
+        model: '12R',
+        assignedToUserId: ownerUser.id,
+        assignedStaffPhone: '9811100099'
+      })
+    });
+    const createData = await createRes.json();
+    assert.equal(createRes.status, 201);
+    assert.equal(createData.ticket.assignedToUserId, ownerUser.id);
+    assert.equal(createData.ticket.assignedStaffName, 'Shop 1 Owner');
+    assert.equal(createData.ticket.assignedStaffPhone, '+919811100099');
+    assert.equal(createData.ticket.assignedToEmail, 'owner1@shop1.com');
+    assert.equal(createData.ticket.assignedToRole, 'OWNER');
+
+    // Verify in GET /api/tickets list
+    const listRes = await fetch(`${baseUrl}/api/tickets`, {
+      headers: { Authorization: `Bearer ${shop1Token}` }
+    });
+    const listData = await listRes.json();
+    const listed = listData.tickets.find((t) => t.id === createData.ticket.id);
+    assert.ok(listed);
+    assert.equal(listed.assigned_to_user_id, ownerUser.id);
+    assert.equal(listed.assigned_staff_name, 'Shop 1 Owner');
+    assert.equal(listed.assigned_staff_phone, '+919811100099');
+    assert.equal(listed.assigned_to_email, 'owner1@shop1.com');
+    assert.equal(listed.assigned_to_role, 'OWNER');
+
+    // Verify in GET /api/tickets/:id detail
+    const detailRes = await fetch(`${baseUrl}/api/tickets/${createData.ticket.id}`, {
+      headers: { Authorization: `Bearer ${shop1Token}` }
+    });
+    const detailData = await detailRes.json();
+    assert.equal(detailData.ticket.assigned_to_role, 'OWNER');
+    assert.equal(detailData.ticket.assigned_to_email, 'owner1@shop1.com');
+
+    // Verify customer portal GET /api/track/tickets also includes assigned technician details
+    const regCustRes = await fetch(`${baseUrl}/api/track/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        phone: '9822334455',
+        password: 'password123',
+        name: 'Asha Devi'
+      })
+    });
+    const regCustData = await regCustRes.json();
+    assert.equal(regCustRes.status, 200);
+
+    const trackRes = await fetch(`${baseUrl}/api/track/tickets`, {
+      headers: { Authorization: `Bearer ${regCustData.token}` }
+    });
+    const trackData = await trackRes.json();
+    const tracked = trackData.tickets.find((t) => t.id === createData.ticket.id);
+    assert.ok(tracked);
+    assert.equal(tracked.assigned_staff_name, 'Shop 1 Owner');
+    assert.equal(tracked.assigned_staff_phone, '+919811100099');
+    assert.equal(tracked.assigned_to_role, 'OWNER');
+    assert.equal(tracked.assigned_to_email, 'owner1@shop1.com');
+  });
+
+  test('Creating multiple tickets preserves distinct estimated costs and supports updating cost & technician', async () => {
+    const t1Res = await fetch(`${baseUrl}/api/tickets`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${shop1Token}`
+      },
+      body: JSON.stringify({
+        customerPhone: '9777700001',
+        brand: 'Apple',
+        model: 'iPhone 13',
+        estimatedCost: 1250,
+        assignedStaffName: 'Ravi Tech',
+        assignedStaffPhone: '9700011122'
+      })
+    });
+    const t1Data = await t1Res.json();
+    assert.equal(t1Res.status, 201);
+    assert.equal(t1Data.ticket.estimatedCost, 1250);
+
+    const t2Res = await fetch(`${baseUrl}/api/tickets`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${shop1Token}`
+      },
+      body: JSON.stringify({
+        customerPhone: '9777700002',
+        brand: 'Dell',
+        model: 'XPS 13',
+        estimatedCost: 3499,
+        assignedStaffName: 'Kiran Tech'
+      })
+    });
+    const t2Data = await t2Res.json();
+    assert.equal(t2Res.status, 201);
+    assert.equal(t2Data.ticket.estimatedCost, 3499);
+
+    const listRes = await fetch(`${baseUrl}/api/tickets`, {
+      headers: { Authorization: `Bearer ${shop1Token}` }
+    });
+    const listData = await listRes.json();
+    const listed1 = listData.tickets.find((t) => t.id === t1Data.ticket.id);
+    const listed2 = listData.tickets.find((t) => t.id === t2Data.ticket.id);
+    assert.equal(listed1.estimated_cost, 1250);
+    assert.equal(listed2.estimated_cost, 3499);
+
+    const patchRes = await fetch(`${baseUrl}/api/tickets/${t1Data.ticket.id}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${shop1Token}`
+      },
+      body: JSON.stringify({
+        estimatedCost: 1850,
+        assignedStaffName: 'Suresh Senior Tech',
+        assignedStaffPhone: '9888877777'
+      })
+    });
+    const patchData = await patchRes.json();
+    assert.equal(patchRes.status, 200);
+    assert.equal(patchData.ticket.estimated_cost, 1850);
+    assert.equal(patchData.ticket.assigned_staff_name, 'Suresh Senior Tech');
+    assert.equal(patchData.ticket.assigned_staff_phone, '+919888877777');
+  });
+
+  test('Assigning a standby (inactive) workspace staff member via assignedToUserId still resolves technician details', async () => {
+    // Upgrade Shop 1 to Starter, add technician, then set technician to standby
+    await fetch(`${baseUrl}/api/subscription/change-plan`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${shop1Token}`
+      },
+      body: JSON.stringify({ planId: 'starter' })
+    });
+
+    const addRes = await fetch(`${baseUrl}/api/workspace/staff`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${shop1Token}`
+      },
+      body: JSON.stringify({
+        name: 'Charan M',
+        email: 'charan.standby@shop1.com',
+        password: 'password123',
+        role: 'TECHNICIAN'
+      })
+    });
+    const addData = await addRes.json();
+    assert.equal(addRes.status, 201);
+    const charanId = addData.staff.id;
+
+    // Move Charan M to standby
+    const standbyRes = await fetch(`${baseUrl}/api/workspace/staff/${charanId}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${shop1Token}`
+      },
+      body: JSON.stringify({ isActive: false })
+    });
+    assert.equal(standbyRes.status, 200);
+
+    // Create ticket assigning standby Charan M by assignedToUserId only
+    const createRes = await fetch(`${baseUrl}/api/tickets`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${shop1Token}`
+      },
+      body: JSON.stringify({
+        customerPhone: '9666655555',
+        brand: 'Sony',
+        model: 'WH-1000XM5',
+        estimatedCost: 2200,
+        assignedToUserId: charanId
+      })
+    });
+    const createData = await createRes.json();
+    assert.equal(createRes.status, 201);
+    assert.equal(createData.ticket.assignedToUserId, charanId);
+    assert.equal(createData.ticket.assignedStaffName, 'Charan M');
+    assert.equal(createData.ticket.assignedToRole, 'TECHNICIAN');
+
+    // Verify in GET /api/tickets list
+    const listRes = await fetch(`${baseUrl}/api/tickets`, {
+      headers: { Authorization: `Bearer ${shop1Token}` }
+    });
+    const listData = await listRes.json();
+    const found = listData.tickets.find((t) => t.id === createData.ticket.id);
+    assert.ok(found);
+    assert.equal(found.assigned_staff_name, 'Charan M');
+    assert.equal(found.assigned_to_role, 'TECHNICIAN');
+    assert.equal(found.assigned_to_email, 'charan.standby@shop1.com');
+  });
+
   test('DELETE /api/tickets/:id deletes repair ticket from workspace', async () => {
     // Create a disposable ticket
     const createRes = await fetch(`${baseUrl}/api/tickets`, {

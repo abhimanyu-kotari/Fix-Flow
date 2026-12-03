@@ -204,5 +204,30 @@ describe('Phase 5: SaaS Subscription Engine & Limit Enforcement (MongoDB)', () =
     assert.equal(downgradeRes.status, 400);
     assert.equal(downgradeData.success, false);
     assert.match(downgradeData.error, /Cannot switch to Free plan/);
+
+    // Downgrade with autoDeactivateExcessStaff places extra staff on standby, and upgrading restores them
+    const autoDownRes = await fetch(`${baseUrl}/api/subscription/change-plan`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${ownerToken}`
+      },
+      body: JSON.stringify({ planId: 'free', autoDeactivateExcessStaff: true })
+    });
+    const autoDownData = await autoDownRes.json();
+    assert.equal(autoDownRes.status, 200);
+    assert.equal(autoDownData.usage.staff.current, 1);
+
+    const upgradeBackRes = await fetch(`${baseUrl}/api/subscription/change-plan`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${ownerToken}`
+      },
+      body: JSON.stringify({ planId: 'starter' })
+    });
+    const upgradeBackData = await upgradeBackRes.json();
+    assert.equal(upgradeBackRes.status, 200);
+    assert.equal(upgradeBackData.usage.staff.current, 3);
   });
 });

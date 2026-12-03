@@ -29,6 +29,7 @@ export default function PricingSection({ onSwitchPortal, onSelectPlan, currentPl
       features: [
         'Unlimited Repair Tickets',
         'Up to 3 Staff Accounts (RBAC)',
+        'Sell up to 5 Display Products',
         'Basic Performance Reports',
         'SMS Status Alerts'
       ],
@@ -44,6 +45,7 @@ export default function PricingSection({ onSwitchPortal, onSelectPlan, currentPl
       features: [
         'Unlimited Repair Tickets',
         'Up to 10 Staff Accounts',
+        'Sell up to 25 Display Products (20+)',
         'Parts Inventory Management',
         'Customer Repair Passport (QR)',
         'Advanced Revenue Analytics'
@@ -61,6 +63,7 @@ export default function PricingSection({ onSwitchPortal, onSelectPlan, currentPl
         'Unlimited Repair Tickets',
         'Up to 5 Shop Branches',
         'Up to 25 Staff Accounts',
+        'Sell up to 50 Display Products',
         'Cross-Branch Customer CRM',
         'Priority 24/7 SLA Support'
       ],

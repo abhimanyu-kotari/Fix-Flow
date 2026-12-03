@@ -1,6 +1,35 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const { requestOtp, verifyOtp } = require('../services/otpService');
-const { deleteCustomerTicket } = require('../services/ticketService');
+const { deleteCustomerTicket, formatTechnicianFields } = require('../services/ticketService');
+const { listCustomerShopProducts } = require('../services/productService');
+
+function formatCustomerTicket(t) {
+  return {
+    id: t._id.toString(),
+    ticket_number: t.ticketNumber,
+    workspace_id: t.workspace ? t.workspace._id.toString() : null,
+    shop_name: t.workspace ? t.workspace.name : 'Repair Shop',
+    shop_phone: t.workspace ? t.workspace.phone : '',
+    shop_address: t.workspace ? t.workspace.address : '',
+    device_category: t.deviceCategory,
+    brand: t.brand,
+    model: t.model,
+    issue_description: t.issueDescription,
+    estimated_cost: t.estimatedCost,
+    estimated_completion_date: t.estimatedCompletionDate,
+    status: t.status,
+    ...formatTechnicianFields(t),
+    created_at: t.createdAt,
+    updated_at: t.updatedAt,
+    timeline: (t.timeline || []).map(ev => ({
+      from_status: ev.fromStatus,
+      to_status: ev.toStatus,
+      notes: ev.notes,
+      created_at: ev.createdAt
+    }))
+  };
+}
 const { authenticateCustomer } = require('../middleware/customerAuth');
 const { RepairTicket, Customer } = require('../models');
 const { normalizePhone } = require('../utils/phone');
@@ -170,33 +199,10 @@ router.get('/tickets', authenticateCustomer, async (req, res) => {
   try {
     const tickets = await RepairTicket.find({ customer: req.customer._id })
       .populate('workspace', 'name phone address')
+      .populate('assignedTo', 'name email role')
       .sort({ createdAt: -1 });
 
-    const formatted = tickets.map(t => ({
-      id: t._id.toString(),
-      ticket_number: t.ticketNumber,
-      workspace_id: t.workspace ? t.workspace._id.toString() : null,
-      shop_name: t.workspace ? t.workspace.name : 'Repair Shop',
-      shop_phone: t.workspace ? t.workspace.phone : '',
-      shop_address: t.workspace ? t.workspace.address : '',
-      device_category: t.deviceCategory,
-      brand: t.brand,
-      model: t.model,
-      issue_description: t.issueDescription,
-      estimated_cost: t.estimatedCost,
-      estimated_completion_date: t.estimatedCompletionDate,
-      status: t.status,
-      assigned_staff_name: t.assignedStaffName || '',
-      assigned_staff_phone: t.assignedStaffPhone || '',
-      created_at: t.createdAt,
-      updated_at: t.updatedAt,
-      timeline: (t.timeline || []).map(ev => ({
-        from_status: ev.fromStatus,
-        to_status: ev.toStatus,
-        notes: ev.notes,
-        created_at: ev.createdAt
-      }))
-    }));
+    const formatted = tickets.map(formatCustomerTicket);
 
     res.json({
       success: true,
@@ -217,10 +223,18 @@ router.get('/tickets', authenticateCustomer, async (req, res) => {
  */
 router.get('/tickets/:id', authenticateCustomer, async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).json({
+        success: false,
+        error: 'Repair record not found for this account.'
+      });
+    }
     const ticket = await RepairTicket.findOne({
       _id: req.params.id,
       customer: req.customer._id
-    }).populate('workspace', 'name phone address');
+    })
+      .populate('workspace', 'name phone address')
+      .populate('assignedTo', 'name email role');
 
     if (!ticket) {
       return res.status(404).json({
@@ -231,31 +245,27 @@ router.get('/tickets/:id', authenticateCustomer, async (req, res) => {
 
     res.json({
       success: true,
-      ticket: {
-        id: ticket._id.toString(),
-        ticket_number: ticket.ticketNumber,
-        workspace_id: ticket.workspace ? ticket.workspace._id.toString() : null,
-        shop_name: ticket.workspace ? ticket.workspace.name : 'Repair Shop',
-        shop_phone: ticket.workspace ? ticket.workspace.phone : '',
-        shop_address: ticket.workspace ? ticket.workspace.address : '',
-        device_category: ticket.deviceCategory,
-        brand: ticket.brand,
-        model: ticket.model,
-        issue_description: ticket.issueDescription,
-        estimated_cost: ticket.estimatedCost,
-        estimated_completion_date: ticket.estimatedCompletionDate,
-        status: ticket.status,
-        assigned_staff_name: ticket.assignedStaffName || '',
-        assigned_staff_phone: ticket.assignedStaffPhone || '',
-        created_at: ticket.createdAt,
-        updated_at: ticket.updatedAt,
-        timeline: (ticket.timeline || []).map(ev => ({
-          from_status: ev.fromStatus,
-          to_status: ev.toStatus,
-          notes: ev.notes,
-          created_at: ev.createdAt
-        }))
-      }
+      ticket: formatCustomerTicket(ticket)
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      error: err.message
+    });
+  }
+});
+
+/**
+ * Get display products ONLY from repair shops where this customer has repair tickets
+ * GET /api/track/products
+ */
+router.get('/products', authenticateCustomer, async (req, res) => {
+  try {
+    const products = await listCustomerShopProducts(req.customer._id);
+    res.json({
+      success: true,
+      count: products.length,
+      products
     });
   } catch (err) {
     res.status(500).json({
