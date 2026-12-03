@@ -68,7 +68,7 @@ const PLANS_DATA = [
     name: 'Pro',
     price: '₹499',
     badge: 'Growing Workshop',
-    desc: 'Unlimited tickets, up to 10 staff, sell 20+ products (up to 25) & Repair Passport.',
+    desc: 'Unlimited tickets, up to 10 staff, sell 20+ products (up to 25) & tracking portal.',
     popular: false,
     maxStaff: 10,
     tickets: 'Unlimited tickets',
@@ -76,7 +76,7 @@ const PLANS_DATA = [
       { text: 'Unlimited Repair Tickets', included: true },
       { text: 'Up to 10 Staff Member Seats', included: true },
       { text: 'Shop Display: Sell up to 25 Products (20+)', included: true },
-      { text: 'Repair Passport Digital Device History', included: true },
+      { text: 'Live Customer Repair Tracking Portal', included: true },
       { text: 'Technician Performance & Revenue Tracking', included: true },
       { text: 'SMS & WhatsApp Customer Alerts', included: true },
       { text: 'Priority Email & WhatsApp Support', included: true },
@@ -85,7 +85,7 @@ const PLANS_DATA = [
     ],
     highlights: [
       'Display and sell up to 25 products (20+) directly to your repair customers',
-      'Generate verifiable Repair Passport certificates for customer devices',
+      'Live Customer Repair Tracking Portal with real-time milestone updates',
       'Supports growing repair centers with up to 10 active technician accounts'
     ]
   },
