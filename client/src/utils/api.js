@@ -123,6 +123,9 @@ export const api = {
   getCustomers: (token) =>
     apiRequest('/customers', { method: 'GET' }, token),
 
+  deleteCustomer: (customerId, token) =>
+    apiRequest(`/customers/${customerId}`, { method: 'DELETE' }, token),
+
   // ── Customer Track Portal ─────────────────────────────────────────────
   // App.jsx calls: api.customerLogin(phone, password)
   customerLogin: (phone, password) =>

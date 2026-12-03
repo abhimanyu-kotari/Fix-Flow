@@ -41,12 +41,11 @@ export default function PricingSection({ onSwitchPortal, onSelectPlan, currentPl
       badge: 'Pro',
       price: '₹499',
       period: t('mo'),
-      desc: 'For busy repair businesses managing spare parts & warranties.',
+      desc: 'For busy repair businesses managing displays, technicians & warranties.',
       features: [
         'Unlimited Repair Tickets',
         'Up to 10 Staff Accounts',
-        'Sell up to 25 Display Products (20+)',
-        'Parts Inventory Management',
+        'Shop Display: Sell up to 25 Products (20+)',
         'Customer Repair Passport (QR)',
         'Advanced Revenue Analytics'
       ],

@@ -458,6 +458,26 @@ async function deleteCustomerTicket(customerId, ticketId) {
   };
 }
 
+async function deleteWorkspaceCustomer(workspaceId, customerId) {
+  if (!mongoose.isValidObjectId(customerId)) {
+    throw new Error('Customer record not found in this workspace.');
+  }
+
+  const rel = await ShopCustomer.findOne({ workspace: workspaceId, customer: customerId });
+  if (!rel) {
+    throw new Error('Customer record not found in this workspace.');
+  }
+
+  await RepairTicket.deleteMany({ workspace: workspaceId, customer: customerId });
+  await ShopCustomer.deleteOne({ workspace: workspaceId, customer: customerId });
+
+  return {
+    success: true,
+    deletedCustomerId: customerId,
+    message: 'Customer and associated shop repair tickets removed from directory.'
+  };
+}
+
 module.exports = {
   VALID_STATUSES,
   generateTicketNumber,
@@ -469,5 +489,6 @@ module.exports = {
   updateTicket,
   deleteTicket,
   deleteCustomerTicket,
+  deleteWorkspaceCustomer,
   listWorkspaceCustomers
 };

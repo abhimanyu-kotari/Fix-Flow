@@ -1,5 +1,5 @@
 const express = require('express');
-const { listWorkspaceCustomers } = require('../services/ticketService');
+const { listWorkspaceCustomers, deleteWorkspaceCustomer } = require('../services/ticketService');
 const { authenticateRepairer } = require('../middleware/auth');
 const { ShopCustomer } = require('../models');
 
@@ -56,6 +56,20 @@ router.patch('/:id/notes', async (req, res) => {
     });
   } catch (err) {
     res.status(400).json({ error: err.message });
+  }
+});
+
+/**
+ * Remove a customer and their workspace repair records from this shop's directory
+ * DELETE /api/customers/:id
+ */
+router.delete('/:id', async (req, res) => {
+  try {
+    const result = await deleteWorkspaceCustomer(req.workspaceId, req.params.id);
+    res.json(result);
+  } catch (err) {
+    const isNotFound = err.message.includes('not found');
+    res.status(isNotFound ? 404 : 400).json({ success: false, error: err.message });
   }
 });
 

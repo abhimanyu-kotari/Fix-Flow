@@ -28,9 +28,8 @@ const PLANS_DATA = [
       { text: 'Regional Multilingual Support (5 Languages)', included: true },
       { text: 'Repair Status History & Audit Trail', included: true },
       { text: 'Customer Phone Deduplication', included: true },
-      { text: 'Display & Sell Products Storefront', included: false },
+      { text: 'Shop Display: Sell Products (Locked)', included: false },
       { text: 'SMS & WhatsApp Notifications', included: false },
-      { text: 'Parts Inventory & Stock Control', included: false },
       { text: 'Repair Passport & Advanced Analytics', included: false },
     ],
     highlights: [
@@ -43,25 +42,24 @@ const PLANS_DATA = [
     name: 'Starter',
     price: '₹199',
     badge: 'Small Shop',
-    desc: 'Unlimited tickets, up to 3 staff members, SMS alerts & basic reports.',
+    desc: 'Unlimited tickets, up to 3 staff members, sell up to 5 display products & alerts.',
     popular: true,
     maxStaff: 3,
     tickets: 'Unlimited tickets',
     features: [
       { text: 'Unlimited Repair Tickets', included: true },
       { text: 'Up to 3 Staff Member Seats', included: true },
+      { text: 'Shop Display: Sell up to 5 Products', included: true },
       { text: 'Live Customer Repair Tracking Portal', included: true },
       { text: 'Regional Multilingual Support (5 Languages)', included: true },
       { text: 'SMS & WhatsApp Customer Alerts', included: true },
       { text: 'Repair Estimates & Invoicing', included: true },
       { text: 'Basic Workshop Analytics & Reports', included: true },
       { text: 'Technician Role Permissions', included: true },
-      { text: 'Display & Sell up to 5 Products', included: true },
-      { text: 'Parts Inventory & Stock Control', included: false },
     ],
     highlights: [
       'Unlimited tickets so your shop can scale with zero volume caps',
-      'Invite up to 3 technicians to assign tickets and monitor productivity',
+      'Invite up to 3 technicians and sell up to 5 products to repair customers',
       'Automated SMS & WhatsApp status alerts to keep customers updated'
     ]
   },
@@ -70,24 +68,23 @@ const PLANS_DATA = [
     name: 'Pro',
     price: '₹499',
     badge: 'Growing Workshop',
-    desc: 'Unlimited tickets, up to 10 staff, inventory parts & Repair Passport.',
+    desc: 'Unlimited tickets, up to 10 staff, sell 20+ products (up to 25) & Repair Passport.',
     popular: false,
     maxStaff: 10,
     tickets: 'Unlimited tickets',
     features: [
       { text: 'Unlimited Repair Tickets', included: true },
       { text: 'Up to 10 Staff Member Seats', included: true },
-      { text: 'Spare Parts Inventory & Stock Control', included: true },
+      { text: 'Shop Display: Sell up to 25 Products (20+)', included: true },
       { text: 'Repair Passport Digital Device History', included: true },
       { text: 'Technician Performance & Revenue Tracking', included: true },
       { text: 'SMS & WhatsApp Customer Alerts', included: true },
       { text: 'Priority Email & WhatsApp Support', included: true },
       { text: 'Custom Workshop Branding on Receipts', included: true },
-      { text: 'Display & Sell up to 25 Products (20+)', included: true },
       { text: 'Multi-Branch Management', included: false },
     ],
     highlights: [
-      'Comprehensive parts inventory module with low-stock alerts',
+      'Display and sell up to 25 products (20+) directly to your repair customers',
       'Generate verifiable Repair Passport certificates for customer devices',
       'Supports growing repair centers with up to 10 active technician accounts'
     ]
@@ -97,7 +94,7 @@ const PLANS_DATA = [
     name: 'Business',
     price: '₹999',
     badge: 'Franchise & Enterprise',
-    desc: 'Multi-branch (up to 5), 25 staff members, advanced BI analytics.',
+    desc: 'Multi-branch (up to 5), 25 staff, sell up to 50 products & advanced analytics.',
     popular: false,
     maxStaff: 25,
     tickets: 'Unlimited tickets',
@@ -105,16 +102,15 @@ const PLANS_DATA = [
       { text: 'Unlimited Repair Tickets', included: true },
       { text: 'Up to 25 Staff Member Seats', included: true },
       { text: 'Multi-Branch Management (Up to 5 Locations)', included: true },
-      { text: 'Full Spare Parts Inventory & Stock Audits', included: true },
+      { text: 'Shop Display: Sell up to 50 Products', included: true },
       { text: 'Advanced BI Analytics & Financial Exports', included: true },
       { text: 'Repair Passport & Digital Warranty Proof', included: true },
       { text: 'Dedicated Account Manager & 24/7 SLA', included: true },
       { text: 'Custom Invoices, Receipts & Webhook Integrations', included: true },
-      { text: 'Display & Sell up to 50 Products', included: true },
       { text: 'Enterprise Role-Based Access Controls', included: true },
     ],
     highlights: [
-      'Manage multiple repair branches under a unified executive dashboard',
+      'Manage multiple repair branches and sell up to 50 display products',
       'Scale up to 25 staff members across all locations',
       'Enterprise financial analysis, custom invoicing, and VIP support SLA'
     ]
@@ -178,6 +174,7 @@ export default function ShopWorkspace({
   onOpenTimelineModal,
   onUpdateTicketStatus,
   onDeleteTicket,
+  onDeleteCustomer,
   onSwitchPlan,
   onShopLogout,
   showToast
@@ -1022,13 +1019,14 @@ export default function ShopWorkspace({
                     <th className="py-3.5 px-5">Phone Number</th>
                     <th className="py-3.5 px-5">{t('ws_status_col')}</th>
                     <th className="py-3.5 px-5">{t('ws_total_repairs')}</th>
-                    <th className="py-3.5 px-5 text-right">{t('ws_last_interaction')}</th>
+                    <th className="py-3.5 px-5">{t('ws_last_interaction')}</th>
+                    <th className="py-3.5 px-5 text-right">{t('ws_actions_col')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#292F39]">
                   {filteredCustomers.length === 0 ? (
                     <tr>
-                      <td colSpan="5" className="py-12 text-center text-slate-400">
+                      <td colSpan="6" className="py-12 text-center text-slate-400">
                         <p className="text-sm font-semibold text-white mb-1">No customers match this filter</p>
                         <p className="text-xs">Customers are registered automatically whenever a repair ticket is created.</p>
                       </td>
@@ -1059,8 +1057,23 @@ export default function ShopWorkspace({
                           <td className="py-4 px-5 font-mono font-bold text-white">
                             {c.ticket_count} repair{c.ticket_count === 1 ? '' : 's'}
                           </td>
-                          <td className="py-4 px-5 text-right text-slate-400 font-mono text-[11px]">
+                          <td className="py-4 px-5 text-slate-400 font-mono text-[11px]">
                             {new Date(c.last_seen_at || Date.now()).toLocaleDateString()}
+                          </td>
+                          <td className="py-4 px-5 text-right">
+                            {onDeleteCustomer && (
+                              <button
+                                type="button"
+                                onClick={() => onDeleteCustomer(c.id, c.default_name, c.phone_e164)}
+                                className="text-xs font-bold text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 px-2.5 py-1.5 rounded-xl transition inline-flex items-center gap-1 cursor-pointer"
+                                title="Remove customer from directory"
+                              >
+                                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                                <span>{t('ws_delete_btn')}</span>
+                              </button>
+                            )}
                           </td>
                         </tr>
                       );
@@ -1154,33 +1167,66 @@ export default function ShopWorkspace({
             </div>
 
             {/* Quota / Capacity Progress */}
-            <div className="bg-[#15191F] border border-[#292F39] rounded-3xl p-6 sm:p-8 shadow-xl">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
-                <div>
-                  <h3 className="text-lg font-black text-white tracking-tight">
-                    {isUnlimited ? 'Active Plan Ticket Capacity' : t('ws_monthly_quota')}
-                  </h3>
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    {isUnlimited 
-                      ? 'You have unlimited repair tickets on your active plan.' 
-                      : t('ws_free_limit')}
-                  </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="bg-[#15191F] border border-[#292F39] rounded-3xl p-6 shadow-xl">
+                <div className="flex items-start justify-between gap-4 mb-4">
+                  <div>
+                    <h3 className="text-base font-black text-white tracking-tight">
+                      {isUnlimited ? 'Active Plan Ticket Capacity' : t('ws_monthly_quota')}
+                    </h3>
+                    <p className="text-xs text-slate-400 mt-0.5">
+                      {isUnlimited
+                        ? 'You have unlimited repair tickets on your active plan.'
+                        : t('ws_free_limit')}
+                    </p>
+                  </div>
+                  <span className="text-xs font-mono font-bold text-indigo-400 bg-indigo-500/10 px-3 py-1.5 rounded-xl border border-indigo-500/20 flex-shrink-0">
+                    {isUnlimited
+                      ? `${ticketsUsed} tickets`
+                      : t('ws_used_quota', { used: ticketsUsed, limit: ticketLimit })}
+                  </span>
                 </div>
-                <span className="text-xs font-mono font-bold text-indigo-400 bg-indigo-500/10 px-3 py-1.5 rounded-xl border border-indigo-500/20">
-                  {isUnlimited 
-                    ? `${ticketsUsed} tickets created` 
-                    : t('ws_used_quota', { used: ticketsUsed, limit: ticketLimit })}
-                </span>
+
+                {!isUnlimited && (
+                  <div className="w-full bg-[#101318] h-3 rounded-full overflow-hidden p-0.5 border border-[#292F39]">
+                    <div
+                      className="bg-gradient-to-r from-indigo-500 to-sky-400 h-full rounded-full transition-all duration-300"
+                      style={{ width: `${Math.min(100, Math.round((ticketsUsed / ticketLimit) * 100))}%` }}
+                    ></div>
+                  </div>
+                )}
               </div>
 
-              {!isUnlimited && (
-                <div className="w-full bg-[#101318] h-3 rounded-full overflow-hidden p-0.5 border border-[#292F39]">
-                  <div 
-                    className="bg-gradient-to-r from-indigo-500 to-sky-400 h-full rounded-full transition-all duration-300" 
-                    style={{ width: `${Math.min(100, Math.round((ticketsUsed / ticketLimit) * 100))}%` }}
-                  ></div>
+              <div className="bg-[#15191F] border border-[#292F39] rounded-3xl p-6 shadow-xl">
+                <div className="flex items-start justify-between gap-4 mb-4">
+                  <div>
+                    <h3 className="text-base font-black text-white tracking-tight">
+                      Shop Display (Sell Products)
+                    </h3>
+                    <p className="text-xs text-slate-400 mt-0.5">
+                      {isProductsLocked
+                        ? 'Locked on Free plan. Upgrade to Starter (5), Pro (25), or Business (50).'
+                        : `Your ${currentPlan?.name || ''} plan allows displaying up to ${maxProducts} products to repair customers.`}
+                    </p>
+                  </div>
+                  <span className={`text-xs font-mono font-bold px-3 py-1.5 rounded-xl border flex-shrink-0 ${
+                    isProductsLocked
+                      ? 'bg-amber-500/10 text-amber-300 border-amber-500/30'
+                      : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20'
+                  }`}>
+                    {isProductsLocked ? 'Locked' : `${products.length} / ${maxProducts} used`}
+                  </span>
                 </div>
-              )}
+
+                {!isProductsLocked && (
+                  <div className="w-full bg-[#101318] h-3 rounded-full overflow-hidden p-0.5 border border-[#292F39]">
+                    <div
+                      className="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full transition-all duration-300"
+                      style={{ width: `${Math.min(100, Math.round((products.length / maxProducts) * 100))}%` }}
+                    ></div>
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Plans Grid with Features Checklist */}

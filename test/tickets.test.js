@@ -534,4 +534,44 @@ describe('Phase 3: Customer Registration & Repair Ticket Engine (MongoDB)', () =
     });
     assert.equal(getRes.status, 404);
   });
+
+  test('DELETE /api/customers/:id removes customer and shop repair tickets from workspace directory', async () => {
+    const createRes = await fetch(`${baseUrl}/api/tickets`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${shop1Token}`
+      },
+      body: JSON.stringify({
+        customerPhone: '6362937030',
+        customerName: 'Disposable Customer',
+        brand: 'Vivo',
+        model: 'V27'
+      })
+    });
+    const createData = await createRes.json();
+    assert.equal(createRes.status, 201);
+    const custId = createData.ticket.customerId;
+
+    // Shop 2 cannot delete Shop 1 customer relation
+    const crossDel = await fetch(`${baseUrl}/api/customers/${custId}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${shop2Token}` }
+    });
+    assert.equal(crossDel.status, 404);
+
+    // Shop 1 deletes customer from directory
+    const delRes = await fetch(`${baseUrl}/api/customers/${custId}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${shop1Token}` }
+    });
+    const delData = await delRes.json();
+    assert.equal(delRes.status, 200);
+    assert.equal(delData.success, true);
+
+    const listCust = await (await fetch(`${baseUrl}/api/customers`, {
+      headers: { Authorization: `Bearer ${shop1Token}` }
+    })).json();
+    assert.equal(listCust.customers.some((c) => c.id === custId), false);
+  });
 });

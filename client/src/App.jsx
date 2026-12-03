@@ -400,6 +400,19 @@ export default function App() {
     }
   };
 
+  const handleDeleteWorkspaceCustomer = async (customerId, customerName, customerPhone) => {
+    if (!window.confirm(`Remove ${customerName || 'customer'} (${customerPhone}) and their shop repair records from your Customer Directory?`)) {
+      return;
+    }
+    try {
+      await api.deleteCustomer(customerId, shopToken);
+      showToast(`Customer ${customerPhone || customerName} removed from directory.`, 'success');
+      await loadShopData(shopToken);
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  };
+
   // Staff invitation & management
   const handleAddStaff = async (staffPayload) => {
     const data = await api.addStaff(staffPayload, shopToken);
@@ -560,6 +573,7 @@ export default function App() {
             onOpenTimelineModal={handleOpenTimeline}
             onUpdateTicketStatus={handleUpdateTicketStatus}
             onDeleteTicket={handleDeleteShopTicket}
+            onDeleteCustomer={handleDeleteWorkspaceCustomer}
             onSwitchPlan={handleSwitchPlan}
             onShopLogout={handleShopLogout}
             showToast={showToast}
