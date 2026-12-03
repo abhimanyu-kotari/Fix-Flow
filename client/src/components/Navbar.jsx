@@ -94,6 +94,54 @@ export default function Navbar({
           </div>
         </a>
 
+        {/* Animated Appliance Stickers (Mixer, Grinder, Fridge, Fan) */}
+        <div
+          className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-900/90 border border-white/15 shadow-inner select-none"
+          aria-hidden="true"
+          title="Mixer • Grinder • Fridge • Fan"
+        >
+          {/* 1. Stand Mixer */}
+          <span className="w-6 h-6 rounded-full bg-white/5 border border-white/10 flex items-center justify-center sticker-wiggle" title="Mixer">
+            <svg className="w-3.5 h-3.5 text-white/90" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 19h14" />
+              <path d="M7 19v-3a2 2 0 0 1 2-2h7a3 3 0 0 0 3-3V8a3 3 0 0 0-3-3H8a2 2 0 0 0-2 2v1h7" />
+              <path d="M10 11v3" />
+              <circle cx="10" cy="15.5" r="1.5" />
+            </svg>
+          </span>
+
+          {/* 2. Grinder / Blender */}
+          <span className="w-6 h-6 rounded-full bg-white/5 border border-white/10 flex items-center justify-center sticker-float" style={{ animationDelay: '0.4s' }} title="Grinder">
+            <svg className="w-3.5 h-3.5 text-neutral-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9 3h6l1 2H8l1-2z" />
+              <path d="M8 5h8l-1 9H9L8 5z" />
+              <path d="M7 14h10l1 5H6l1-5z" />
+              <circle cx="12" cy="16.5" r="0.8" fill="currentColor" />
+            </svg>
+          </span>
+
+          {/* 3. Fridge */}
+          <span className="w-6 h-6 rounded-full bg-white/5 border border-white/10 flex items-center justify-center sticker-pulse-cool" title="Fridge">
+            <svg className="w-3.5 h-3.5 text-white/90" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="6" y="3" width="12" height="18" rx="2" />
+              <path d="M6 10h12" />
+              <path d="M15 6v2" />
+              <path d="M15 13v3" />
+            </svg>
+          </span>
+
+          {/* 4. Fan (spinning blades) */}
+          <span className="w-6 h-6 rounded-full bg-white/5 border border-white/10 flex items-center justify-center" title="Fan">
+            <svg className="w-3.5 h-3.5 text-neutral-200 sticker-spin-slow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="2" />
+              <path d="M12 10c0-3 2-5 3.5-5S17 6.5 14 9.5" />
+              <path d="M14 12c3 0 5 2 5 3.5S17.5 17 14.5 14" />
+              <path d="M12 14c0 3-2 5-3.5 5S7 17.5 10 14.5" />
+              <path d="M10 12c-3 0-5-2-5-3.5S6.5 7 9.5 10" />
+            </svg>
+          </span>
+        </div>
+
         {/* Public Landing Navigation Links */}
         {!isLoggedIn && (
           <nav id="landing-nav-links" className="hidden md:flex items-center gap-6 text-xs font-semibold text-white/80">
