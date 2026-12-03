@@ -135,6 +135,16 @@ export default function CustomerPortal({
               )}
             </span>
           </button>
+
+          {onCustomerLogout && (
+            <button
+              type="button"
+              onClick={onCustomerLogout}
+              className="customer-mobile-signout workspace-nav-item cursor-pointer text-rose-400 hover:text-rose-300"
+            >
+              <span>{t('nav_sign_out')}</span>
+            </button>
+          )}
         </div>
 
         {/* Customer Footer Profile */}
@@ -477,8 +487,8 @@ export default function CustomerPortal({
         const upiLink = `upi://pay?pa=${rawPhone || 'fixflow'}@upi&pn=${encodeURIComponent(shopName)}&am=${amount}&cu=INR&tn=${encodeURIComponent(isProduct ? `FixFlow Product: ${target.name}` : `FixFlow Ticket #${target.ticket_number}`)}`;
 
         return (
-        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="bg-[#15191F] border border-[#292F39] rounded-[32px] max-w-lg w-full p-6 sm:p-8 shadow-2xl relative overflow-hidden text-white">
+        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-200">
+          <div className="bg-[#15191F] border border-[#292F39] rounded-[28px] sm:rounded-[32px] max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-8 shadow-2xl relative text-white">
             
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-4 border-b border-[#292F39] mb-5">

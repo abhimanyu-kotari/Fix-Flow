@@ -152,47 +152,6 @@ export default function Navbar({
             )}
           </div>
 
-          {/* Customer logged in Profile Dropdown */}
-          {isCustLoggedIn && (
-            <div className="relative">
-              <div
-                className="flex items-center gap-2 cursor-pointer p-1.5 rounded-2xl hover:bg-white/10 transition"
-                onClick={() => setCustMenuOpen(!custMenuOpen)}
-              >
-                <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-400 text-white font-black text-xs flex items-center justify-center border border-white/20 shadow-xs">
-                  {(customerSession?.name || 'C').substring(0, 1).toUpperCase()}
-                </div>
-                <div className="text-left hidden sm:block">
-                  <div className="text-xs font-bold text-white">{customerSession?.name || 'Customer'}</div>
-                  <span className="text-[10px] font-mono text-emerald-300">{customerSession?.phone}</span>
-                </div>
-                <svg className="w-3.5 h-3.5 text-slate-300 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-                </svg>
-              </div>
-
-              {custMenuOpen && (
-                <div className="absolute right-0 mt-2 w-64 bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl p-4 z-50 text-xs">
-                  <div className="pb-3 border-b border-zinc-800">
-                    <p className="text-xs font-bold text-white">{customerSession?.name || 'Customer'}</p>
-                    <p className="text-[11px] text-emerald-400 font-mono mt-0.5">{customerSession?.phone}</p>
-                    <span className="inline-block mt-2 text-[10px] font-extrabold uppercase px-2 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-full">
-                      {t('verified_customer')}
-                    </span>
-                  </div>
-                  <div className="pt-3">
-                    <button
-                      onClick={() => { setCustMenuOpen(false); onCustomerLogout(); }}
-                      className="w-full text-center py-2 px-3 text-xs font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 rounded-xl transition cursor-pointer"
-                    >
-                      {t('nav_sign_out')}
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
           {/* Not logged in — white Sign In button */}
           {!isLoggedIn && (
             <button

@@ -945,9 +945,14 @@ body {
 
     .customer-track-header {
       display: flex;
+      flex-wrap: wrap;
       align-items: flex-end;
       justify-content: space-between;
       gap: 1rem;
+    }
+
+    .customer-mobile-signout {
+      display: none !important;
     }
 
     .customer-track-eyebrow {
@@ -2230,8 +2235,15 @@ body {
 
       .workspace-sidebar-label,
       .workspace-sidebar-management,
-      .workspace-sidebar-account {
-        display: none;
+      .workspace-sidebar-account,
+      #workspace-sidebar-toggle,
+      #customer-sidebar-toggle {
+        display: none !important;
+      }
+
+      .customer-mobile-signout {
+        display: inline-flex !important;
+        margin-left: auto;
       }
 
       .workspace-nav-item {
