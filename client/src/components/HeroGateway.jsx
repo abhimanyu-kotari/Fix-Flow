@@ -141,6 +141,20 @@ export default function HeroGateway({
 
   return (
     <section className="relative w-full overflow-hidden bg-gradient-to-b from-[#0B0F17] via-[#07090E] to-[#000000] py-12 px-4 sm:px-6 lg:px-8 shadow-2xl">
+      {/* Looping Hero Background Video */}
+      <video
+        autoPlay
+        loop
+        muted
+        playsInline
+        preload="auto"
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none opacity-45"
+      >
+        <source src="/videos/hero-bg.mp4" type="video/mp4" />
+      </video>
+      <div className="absolute inset-0 bg-gradient-to-b from-[#0B0F17]/75 via-[#07090E]/65 to-[#000000]/85 pointer-events-none"></div>
+
       {/* Decorative horizontal pill bars */}
       <div className="absolute top-12 -left-6 w-28 h-6 bg-white/10 rounded-r-full pointer-events-none hidden sm:block"></div>
       <div className="absolute top-24 -left-3 w-16 h-5 bg-white/5 rounded-r-full pointer-events-none hidden sm:block"></div>
