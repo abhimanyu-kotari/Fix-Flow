@@ -149,11 +149,11 @@ export default function HeroGateway({
         playsInline
         preload="auto"
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none opacity-45"
+        className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none opacity-80"
       >
         <source src="/videos/hero-bg.mp4" type="video/mp4" />
       </video>
-      <div className="absolute inset-0 bg-gradient-to-b from-[#0B0F17]/75 via-[#07090E]/65 to-[#000000]/85 pointer-events-none"></div>
+      <div className="absolute inset-0 bg-gradient-to-b from-[#0B0F17]/40 via-[#07090E]/30 to-[#000000]/55 pointer-events-none"></div>
 
       {/* Decorative horizontal pill bars */}
       <div className="absolute top-12 -left-6 w-28 h-6 bg-white/10 rounded-r-full pointer-events-none hidden sm:block"></div>
