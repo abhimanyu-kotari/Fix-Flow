@@ -163,6 +163,8 @@ export const translations = {
     cp_shop_products: 'Display Products from Your Repair Shop',
     cp_shop_products_desc: 'Exclusive accessories and items available at shops servicing your device',
     cp_buy_product_btn: 'Buy / Checkout',
+    cp_nav_repairs: 'Your Repairs',
+    cp_nav_shop: 'Shop',
 
     // Status Labels
     status_received: 'Received',
@@ -354,6 +356,8 @@ export const translations = {
     cp_shop_products: 'ನಿಮ್ಮ ರಿಪೇರಿ ಅಂಗಡಿಯ ಉತ್ಪನ್ನಗಳು',
     cp_shop_products_desc: 'ನಿಮ್ಮ ಸಾಧನವನ್ನು ರಿಪೇರಿ ಮಾಡುತ್ತಿರುವ ಅಂಗಡಿಯಲ್ಲಿ ಲಭ್ಯವಿರುವ ಉತ್ಪನ್ನಗಳು',
     cp_buy_product_btn: 'ಖರೀದಿಸಿ / ಚೆಕ್‌ಔಟ್',
+    cp_nav_repairs: 'ನಿಮ್ಮ ರಿಪೇರಿಗಳು',
+    cp_nav_shop: 'ಅಂಗಡಿ',
 
     // Status Labels
     status_received: 'ಸ್ವೀಕರಿಸಲಾಗಿದೆ',
@@ -545,6 +549,8 @@ export const translations = {
     cp_shop_products: 'आपकी रिपेयर दुकान के उत्पाद',
     cp_shop_products_desc: 'आपके डिवाइस की सर्विस करने वाली दुकान पर उपलब्ध उत्पाद',
     cp_buy_product_btn: 'खरीदें / चेकआउट',
+    cp_nav_repairs: 'आपके रिपेयर',
+    cp_nav_shop: 'दुकान',
 
     // Status Labels
     status_received: 'प्राप्त हुआ',
@@ -736,6 +742,8 @@ export const translations = {
     cp_shop_products: 'మీ రిపేర్ షాప్ ఉత్పత్తులు',
     cp_shop_products_desc: 'మీ పరికరాన్ని రిపేర్ చేస్తున్న షాప్‌లో అందుబాటులో ఉన్న ఉత్పత్తులు',
     cp_buy_product_btn: 'కొనండి / చెక్‌అవుట్',
+    cp_nav_repairs: 'మీ రిపేర్లు',
+    cp_nav_shop: 'షాప్',
 
     // Status Labels
     status_received: 'స్వీకరించబడింది',
@@ -927,6 +935,8 @@ export const translations = {
     cp_shop_products: 'உங்கள் பழுது கடையின் பொருட்கள்',
     cp_shop_products_desc: 'உங்கள் சாதனத்தைப் பழுதுபார்க்கும் கடையில் கிடைக்கும் பொருட்கள்',
     cp_buy_product_btn: 'வாங்கவும் / செக்அவுட்',
+    cp_nav_repairs: 'உங்கள் பழுதுகள்',
+    cp_nav_shop: 'கடை',
 
     // Status Labels
     status_received: 'பெறப்பட்டது',

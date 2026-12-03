@@ -571,6 +571,7 @@ export default function App() {
             tickets={customerTickets}
             shopProducts={customerProducts}
             onDeleteTicket={handleDeleteCustomerTicket}
+            onCustomerLogout={handleCustomerLogout}
           />
         ) : (
           /* VIEW 3: PUBLIC LANDING & AUTH GATEWAY */

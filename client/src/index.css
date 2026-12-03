@@ -1658,7 +1658,8 @@ body {
       background: #1B2028;
     }
 
-    #shop-view-container > .max-w-7xl {
+    #shop-view-container > .max-w-7xl,
+    #track-view-container > .max-w-7xl {
       width: 100%;
       max-width: none;
       margin: 0;
@@ -1673,7 +1674,8 @@ body {
       gap: 1.5rem;
     }
 
-    #workspace-sidebar {
+    #workspace-sidebar,
+    #customer-sidebar {
       position: fixed;
       inset: 56px auto 0 0;
       z-index: 20;
@@ -1689,11 +1691,13 @@ body {
       display: none;
     }
 
-    #shop-view-container #workspace-sidebar .workspace-sidebar-brand {
+    #shop-view-container #workspace-sidebar .workspace-sidebar-brand,
+    #track-view-container #customer-sidebar .workspace-sidebar-brand {
       display: none;
     }
 
-    #workspace-sidebar #workspace-sidebar-toggle {
+    #workspace-sidebar #workspace-sidebar-toggle,
+    #customer-sidebar #customer-sidebar-toggle {
       display: inline-flex;
       position: absolute;
       top: .8rem;
@@ -1705,15 +1709,18 @@ body {
       background: transparent;
     }
 
-    #workspace-sidebar #workspace-sidebar-toggle:hover {
+    #workspace-sidebar #workspace-sidebar-toggle:hover,
+    #customer-sidebar #customer-sidebar-toggle:hover {
       border-color: #292F39;
     }
 
-    #shop-view-container.workspace-sidebar-collapsed > .max-w-7xl {
+    #shop-view-container.workspace-sidebar-collapsed > .max-w-7xl,
+    #track-view-container.workspace-sidebar-collapsed > .max-w-7xl {
       padding-left: 5rem;
     }
 
-    #shop-view-container.workspace-sidebar-collapsed #workspace-sidebar {
+    #shop-view-container.workspace-sidebar-collapsed #workspace-sidebar,
+    #track-view-container.workspace-sidebar-collapsed #customer-sidebar {
       width: 4.25rem;
       padding-left: .75rem;
       padding-right: .75rem;
@@ -1722,17 +1729,23 @@ body {
     #shop-view-container.workspace-sidebar-collapsed .workspace-sidebar-label,
     #shop-view-container.workspace-sidebar-collapsed .workspace-nav-item > span:last-child,
     #shop-view-container.workspace-sidebar-collapsed .workspace-account-copy,
-    #shop-view-container.workspace-sidebar-collapsed .workspace-account-menu {
+    #shop-view-container.workspace-sidebar-collapsed .workspace-account-menu,
+    #track-view-container.workspace-sidebar-collapsed .workspace-sidebar-label,
+    #track-view-container.workspace-sidebar-collapsed .workspace-nav-item > span:last-child,
+    #track-view-container.workspace-sidebar-collapsed .workspace-account-copy,
+    #track-view-container.workspace-sidebar-collapsed .workspace-account-menu {
       display: none;
     }
 
-    #shop-view-container.workspace-sidebar-collapsed .workspace-nav-item {
+    #shop-view-container.workspace-sidebar-collapsed .workspace-nav-item,
+    #track-view-container.workspace-sidebar-collapsed .workspace-nav-item {
       justify-content: center;
       padding-left: .65rem;
       padding-right: .65rem;
     }
 
-    #shop-view-container.workspace-sidebar-collapsed .workspace-account-avatar {
+    #shop-view-container.workspace-sidebar-collapsed .workspace-account-avatar,
+    #track-view-container.workspace-sidebar-collapsed .workspace-account-avatar {
       margin: 0 auto;
     }
 
@@ -2178,20 +2191,25 @@ body {
         max-height: calc(100vh - 1.5rem);
       }
 
-      #shop-view-container > .max-w-7xl {
+      #shop-view-container > .max-w-7xl,
+      #track-view-container > .max-w-7xl {
         padding-left: 1rem;
       }
 
-      #shop-view-container.workspace-sidebar-collapsed > .max-w-7xl {
+      #shop-view-container.workspace-sidebar-collapsed > .max-w-7xl,
+      #track-view-container.workspace-sidebar-collapsed > .max-w-7xl {
         padding-left: 1rem;
       }
 
-      #shop-view-container.workspace-sidebar-collapsed #workspace-sidebar {
+      #shop-view-container.workspace-sidebar-collapsed #workspace-sidebar,
+      #track-view-container.workspace-sidebar-collapsed #customer-sidebar {
         display: none;
       }
 
-      #workspace-sidebar {
+      #workspace-sidebar,
+      #customer-sidebar {
         position: relative;
+        inset: auto;
         width: auto;
         min-height: auto;
         margin: -1.75rem -1rem 1.25rem;
@@ -2228,7 +2246,8 @@ body {
     }
 
     @media (max-width: 640px) {
-      #shop-view-container > .max-w-7xl {
+      #shop-view-container > .max-w-7xl,
+      #track-view-container > .max-w-7xl {
         padding: 1.75rem .75rem 2rem;
       }
 

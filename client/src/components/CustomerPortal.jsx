@@ -31,10 +31,14 @@ export default function CustomerPortal({
   customerProfile,
   tickets = [],
   shopProducts = [],
-  onDeleteTicket
+  onDeleteTicket,
+  onCustomerLogout
 }) {
   const { t } = useLanguage();
   const initial = (customerProfile?.name || 'C').charAt(0).toUpperCase();
+  const [activeTab, setActiveTab] = useState('repairs');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
 
   // Only show display products from repair shops where this customer has at least one repair ticket
   const ticketWorkspaceIds = new Set(tickets.map((tk) => tk.workspace_id).filter(Boolean));
@@ -64,16 +68,142 @@ export default function CustomerPortal({
   };
 
   return (
-    <div id="track-view-container" className="relative w-full overflow-hidden min-h-[calc(100vh-3.5rem)]">
-      <div id="cust-dashboard-screen" className="customer-track-shell max-w-5xl mx-auto space-y-6">
-        
+    <div
+      id="track-view-container"
+      className={`relative w-full overflow-hidden min-h-[calc(100vh-3.5rem)] ${sidebarCollapsed ? 'workspace-sidebar-collapsed' : ''}`}
+    >
+      {/* CUSTOMER SIDEBAR NAVIGATION */}
+      <aside
+        id="customer-sidebar"
+        className="workspace-sidebar"
+        aria-label="Customer navigation"
+      >
+        {/* Toggle Collapse */}
+        <button
+          id="customer-sidebar-toggle"
+          type="button"
+          onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+          title="Toggle Sidebar"
+          aria-label="Toggle Sidebar"
+          aria-expanded={!sidebarCollapsed}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        {/* Customer Portal Navigation Links */}
+        <div className="workspace-sidebar-section">
+          <span className="workspace-sidebar-label">{t('cp_eyebrow')}</span>
+
+          <button
+            type="button"
+            className={`workspace-nav-item cursor-pointer ${activeTab === 'repairs' ? 'workspace-nav-active' : ''}`}
+            onClick={() => setActiveTab('repairs')}
+          >
+            <span className="workspace-nav-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 5h14v14H5zM8 9h8M8 12h8M8 15h5" />
+              </svg>
+            </span>
+            <span className="flex items-center justify-between flex-1 gap-2">
+              <span>{t('cp_nav_repairs')}</span>
+              {tickets.length > 0 && (
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/10 text-slate-300">
+                  {tickets.length}
+                </span>
+              )}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className={`workspace-nav-item cursor-pointer ${activeTab === 'shop' ? 'workspace-nav-active' : ''}`}
+            onClick={() => setActiveTab('shop')}
+          >
+            <span className="workspace-nav-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 7h12l1 12H5L6 7Zm3 0a3 3 0 0 1 6 0" />
+              </svg>
+            </span>
+            <span className="flex items-center justify-between flex-1 gap-2">
+              <span>{t('cp_nav_shop')}</span>
+              {visibleProducts.length > 0 && (
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                  {visibleProducts.length}
+                </span>
+              )}
+            </span>
+          </button>
+        </div>
+
+        {/* Customer Footer Profile */}
+        <div
+          className="workspace-sidebar-account relative cursor-pointer"
+          role="button"
+          tabIndex={0}
+          onClick={() => setAccountMenuOpen(!accountMenuOpen)}
+        >
+          <div className="workspace-account-avatar flex items-center justify-center font-bold text-white uppercase text-xs">
+            {initial}
+          </div>
+          <div className="workspace-account-copy">
+            <strong className="truncate">{customerProfile?.name || 'Customer'}</strong>
+            <span>{customerProfile?.phone || t('verified_customer')}</span>
+          </div>
+          <span className="workspace-account-menu cursor-pointer" aria-label="Open account menu">•••</span>
+
+          {accountMenuOpen && (
+            <div
+              className="absolute bottom-full left-0 mb-2 w-64 bg-[#15191F] border border-[#292F39] rounded-2xl shadow-2xl p-4 z-50 text-xs text-white"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="pb-3 border-b border-[#292F39]">
+                <p className="text-xs font-bold text-white truncate">{customerProfile?.name || 'Customer Account'}</p>
+                <p className="text-[11px] font-mono text-emerald-400 truncate mt-0.5">{customerProfile?.phone || ''}</p>
+                <span className="inline-block mt-2 text-[10px] font-extrabold uppercase px-2 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-full">
+                  {t('verified_customer')}
+                </span>
+              </div>
+              {onCustomerLogout && (
+                <div className="pt-3">
+                  <button
+                    type="button"
+                    onClick={() => { setAccountMenuOpen(false); onCustomerLogout(); }}
+                    className="w-full text-left py-2 px-3 rounded-xl text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 transition font-bold cursor-pointer"
+                  >
+                    {t('nav_sign_out')}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </aside>
+
+      {/* MAIN CUSTOMER CONTENT CONTAINER */}
+      <div className="max-w-7xl mx-auto space-y-8 relative z-10">
+        <div id="cust-dashboard-screen" className="customer-track-shell mx-auto space-y-6">
+
+        {/* TAB 1: YOUR REPAIRS */}
+        {activeTab === 'repairs' && (
+          <>
         {/* Track Header */}
         <header className="customer-track-header">
           <div>
             <span className="customer-track-eyebrow">{t('cp_eyebrow')}</span>
-            <h1>{t('cp_title')}</h1>
+            <h1>{t('cp_nav_repairs')}</h1>
             <p>{t('cp_subtitle')}</p>
           </div>
+          {visibleProducts.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('shop')}
+              className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 transition cursor-pointer whitespace-nowrap"
+            >
+              {t('cp_nav_shop')} ({visibleProducts.length}) →
+            </button>
+          )}
         </header>
 
         {/* Customer Profile Card */}
@@ -247,63 +377,83 @@ export default function CustomerPortal({
             )}
           </div>
         </div>
+          </>
+        )}
 
-        {/* Display Products (Shown ONLY when customer has repair ticket(s) at that shop) */}
-        {visibleProducts.length > 0 && (
-          <div id="cust-shop-products-section" className="pt-2">
-            <div className="customer-track-section-heading">
+        {/* TAB 2: SHOP (DISPLAY PRODUCTS SCOPED TO CUSTOMER'S REPAIR SHOPS) */}
+        {activeTab === 'shop' && (
+          <div id="cust-shop-products-section" className="space-y-6">
+            <header className="customer-track-header">
               <div>
-                <h2>{t('cp_shop_products')}</h2>
-                <p className="text-xs text-[#9299A5] mt-0.5">{t('cp_shop_products_desc')}</p>
+                <span className="customer-track-eyebrow">{t('cp_nav_shop')}</span>
+                <h1>{t('cp_shop_products')}</h1>
+                <p>{t('cp_shop_products_desc')}</p>
               </div>
-              <span>{visibleProducts.length} item{visibleProducts.length === 1 ? '' : 's'}</span>
-            </div>
+              <span className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-[#101318] border border-[#292F39] text-[#9299A5]">
+                {visibleProducts.length} item{visibleProducts.length === 1 ? '' : 's'}
+              </span>
+            </header>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {visibleProducts.map((prod) => (
-                <article
-                  key={prod.id}
-                  className="bg-[#15191F] border border-[#292F39] rounded-2xl overflow-hidden shadow-lg flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="aspect-[4/3] bg-[#0D1117] relative overflow-hidden">
-                      <img
-                        src={prod.image_url}
-                        alt={prod.name}
-                        className="w-full h-full object-cover"
-                      />
-                      <span className="absolute top-3 right-3 px-3 py-1 rounded-full bg-black/80 backdrop-blur-md text-emerald-400 font-mono font-black text-xs border border-emerald-500/30">
-                        ₹{(prod.price || 0).toLocaleString()}
-                      </span>
+            {visibleProducts.length === 0 ? (
+              <div className="customer-ticket-card p-12 text-center text-slate-400">
+                <svg className="w-12 h-12 text-slate-600 mx-auto mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 7h12l1 12H5L6 7Zm3 0a3 3 0 0 1 6 0" />
+                </svg>
+                <h3 className="text-base font-bold text-white mb-1">No Shop Products Available</h3>
+                <p className="text-xs text-slate-400 max-w-md mx-auto">
+                  {tickets.length === 0
+                    ? 'Products appear here only when you have a repair ticket at a participating repair shop.'
+                    : 'Your repair shop has not added any display products yet.'}
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {visibleProducts.map((prod) => (
+                  <article
+                    key={prod.id}
+                    className="bg-[#15191F] border border-[#292F39] rounded-2xl overflow-hidden shadow-lg flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="aspect-[4/3] bg-[#0D1117] relative overflow-hidden">
+                        <img
+                          src={prod.image_url}
+                          alt={prod.name}
+                          className="w-full h-full object-cover"
+                        />
+                        <span className="absolute top-3 right-3 px-3 py-1 rounded-full bg-black/80 backdrop-blur-md text-emerald-400 font-mono font-black text-xs border border-emerald-500/30">
+                          ₹{(prod.price || 0).toLocaleString()}
+                        </span>
+                      </div>
+                      <div className="p-4">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-300">
+                          {prod.shop_name || 'Your Repair Shop'}
+                        </span>
+                        <h3 className="text-sm font-bold text-white mt-0.5">{prod.name}</h3>
+                      </div>
                     </div>
-                    <div className="p-4">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-300">
-                        {prod.shop_name || 'Your Repair Shop'}
-                      </span>
-                      <h3 className="text-sm font-bold text-white mt-0.5">{prod.name}</h3>
-                    </div>
-                  </div>
 
-                  <div className="px-4 pb-4">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPaymentTarget({ type: 'product', item: prod });
-                        setPaymentSuccess(false);
-                        setPaymentProcessing(false);
-                        setTxnRef('');
-                      }}
-                      className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold transition cursor-pointer"
-                    >
-                      <span>{t('cp_buy_product_btn')} · ₹{(prod.price || 0).toLocaleString()}</span>
-                    </button>
-                  </div>
-                </article>
-              ))}
-            </div>
+                    <div className="px-4 pb-4">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPaymentTarget({ type: 'product', item: prod });
+                          setPaymentSuccess(false);
+                          setPaymentProcessing(false);
+                          setTxnRef('');
+                        }}
+                        className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold transition cursor-pointer"
+                      >
+                        <span>{t('cp_buy_product_btn')} · ₹{(prod.price || 0).toLocaleString()}</span>
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
+        </div>
       </div>
 
       {/* WHATSAPP & UPI PAYMENT GATEWAY MODAL */}
